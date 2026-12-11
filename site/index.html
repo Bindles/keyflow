@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#08090b" />
+    <title>Keyflow — a local-only typing course</title>
+    <meta
+      name="description"
+      content="Keyflow is a typing course that runs entirely in your browser: 45 lessons, three tracks, a live finger guide, weak-key review and a private record of every run. No account, no network calls."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Keyflow — a local-only typing course" />
+    <meta
+      property="og:description"
+      content="45 lessons, three tracks, a live finger guide and a private record of every run. About 149 kB gzip. No account, no network calls."
+    />
+    <meta name="twitter:card" content="summary" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0b0d'/%3E%3Cpath d='M11 8v16M22 8l-7 8 7 8' stroke='%23c8f65d' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="site-head">
+      <div class="wrap">
+        <a class="brand" href="./">
+          <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#0a0b0d" />
+            <path
+              d="M11 8v16M22 8l-7 8 7 8"
+              stroke="#c8f65d"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              fill="none"
+            />
+          </svg>
+          Keyflow
+        </a>
+        <nav class="head-nav" aria-label="Site">
+          <a href="#how">How it works</a>
+          <a href="#inside">What is inside</a>
+          <a href="#numbers">Numbers</a>
+          <a href="blog/" class="hide-sm">Blog</a>
+          <a
+            class="btn btn-primary"
+            href="https://bindles.github.io/keyflow/app/"
+            >Open Keyflow</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="wrap">
+          <span class="eyebrow">Local only · no account · no network calls</span>
+          <h1>Learn to type, <em>for real</em>.</h1>
+          <p class="lede">
+            Keyflow is a typing course that runs entirely in your browser. Take a
+            short baseline, get a plan, then work through 45 lessons with a live
+            finger guide and review that targets the keys that cost you time.
+            Progress stays on your machine.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://bindles.github.io/keyflow/app/"
+              >Open Keyflow</a>
+            <a class="btn btn-ghost" href="blog/why-i-built-keyflow.html"
+              >Read how it was made</a>
+          </div>
+          <p class="hero-note">
+            Needs a physical keyboard. Works in current Chromium, Firefox and
+            WebKit builds. About 149 kB gzip in total.
+          </p>
+
+          <div class="stats">
+            <div class="stat"><b>45</b><span>lessons, three tracks</span></div>
+            <div class="stat"><b>8,274</b><span>characters of practice text</span></div>
+            <div class="stat"><b>149.2 kB</b><span>everything, gzip</span></div>
+            <div class="stat"><b>0</b><span>network requests after load</span></div>
+            <div class="stat"><b>3</b><span>interface languages</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="how">
+        <div class="wrap">
+          <h2>A course, not a timer</h2>
+          <p class="section-sub">
+            A typing test gives you a number. Keyflow gives you a plan you can
+            finish, and shows you why the next lesson matters.
+          </p>
+          <ol class="steps">
+            <li>
+              <b>Four-step setup</b>
+              How you type today, a short baseline, a daily goal, and a finger
+              guide choice.
+            </li>
+            <li>
+              <b>A plan you can read</b>
+              Starting score, track, daily goal and the first three lessons,
+              written on one line.
+            </li>
+            <li>
+              <b>One movement at a time</b>
+              Foundations builds the home row outward. Everyday typing works on
+              prose. Code covers brackets and indentation.
+            </li>
+            <li>
+              <b>Review that follows you</b>
+              Smart review builds a drill from your weakest keys, so practice
+              follows your mistakes instead of a fixed list.
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section" id="inside">
+        <div class="wrap">
+          <h2>What is inside</h2>
+          <p class="section-sub">
+            One small app with the parts a course needs, and nothing it does not.
+          </p>
+          <div class="grid">
+            <div class="card">
+              <span class="tag">Guidance</span>
+              <h3>A live finger guide</h3>
+              <p>
+                Every key is mapped to the finger that should press it. The guide
+                highlights that finger on the next key, on a keyboard that fits
+                the screen.
+              </p>
+            </div>
+            <div class="card">
+              <span class="tag">Grading</span>
+              <h3>Stars from your own target</h3>
+              <p>
+                Each lesson carries its own speed and accuracy target. A first
+                pass earns full XP, a personal best earns less, and repeats earn a
+                small practice reward.
+              </p>
+            </div>
+            <div class="card">
+              <span class="tag">Progress</span>
+              <h3>Numbers you can inspect</h3>
+              <p>
+                A speed trend, a language split, a weak-key map, finger accuracy
+                and a run log. Lesson runs stay out of the test benchmarks.
+              </p>
+            </div>
+            <div class="card">
+              <span class="tag">Estimate</span>
+              <h3>Time saved, with assumptions</h3>
+              <p>
+                A small model turns your current speed into minutes a day and
+                hours a year. Every assumption is on screen and editable.
+              </p>
+            </div>
+            <div class="card">
+              <span class="tag">Play</span>
+              <h3>Three games, same hands</h3>
+              <p>
+                Rhythm Run is a falling-note game on the home-row lanes, Word Rush
+                is a 50-second word game, Finger Flow runs five finger drills. All
+                music is synthesised in the browser.
+              </p>
+            </div>
+            <div class="card">
+              <span class="tag">Language</span>
+              <h3>English, Spanish, German</h3>
+              <p>
+                The interface and the lesson screens follow the picker. The
+                practice text stays English in all three, on purpose.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="numbers">
+        <div class="wrap">
+          <h2>Measured, not promised</h2>
+          <p class="section-sub">
+            Every shipped byte is measured at gzip level 9, and a guard script
+            fails the build when a limit is crossed. These are the numbers of the
+            build on this page.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <caption class="visually-hidden" hidden>
+                Budget and measured size
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Part</th>
+                  <th scope="col" class="num">Limit</th>
+                  <th scope="col" class="num">Measured</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Initial JavaScript</td>
+                  <td class="num">93 kB</td>
+                  <td class="num">92.3 kB</td>
+                </tr>
+                <tr>
+                  <td>Initial CSS</td>
+                  <td class="num">10 kB</td>
+                  <td class="num">9.4 kB</td>
+                </tr>
+                <tr>
+                  <td>Initial HTML</td>
+                  <td class="num">3 kB</td>
+                  <td class="num">0.8 kB</td>
+                </tr>
+                <tr>
+                  <td>Initial total</td>
+                  <td class="num">103 kB</td>
+                  <td class="num">101.7 kB</td>
+                </tr>
+                <tr>
+                  <td>All JavaScript, including lazy chunks</td>
+                  <td class="num">135 kB</td>
+                  <td class="num">134.1 kB</td>
+                </tr>
+                <tr>
+                  <td>All CSS</td>
+                  <td class="num">14 kB</td>
+                  <td class="num">13.9 kB</td>
+                </tr>
+                <tr>
+                  <td>Total shipped</td>
+                  <td class="num">150 kB</td>
+                  <td class="num">149.2 kB</td>
+                </tr>
+                <tr>
+                  <td>JS and CSS assets</td>
+                  <td class="num">18</td>
+                  <td class="num">17</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="section-sub" style="margin-top: 18px">
+            The app has no runtime dependency other than React. The tests run with
+            <code>bun run verify</code>, and the release path runs in a real
+            browser with <code>bun run acceptance</code>: eight steps, passed in
+            Chromium, Firefox and WebKit on 2026-12-10.
+          </p>
+        </div>
+      </section>
+
+      <section class="section" id="privacy">
+        <div class="wrap">
+          <h2>Your data stays in this browser</h2>
+          <div class="two-col">
+            <div class="panel ok">
+              <h3>What it does</h3>
+              <ul>
+                <li>Two local keys: the course store and the time-saved assumptions.</li>
+                <li>One versioned document, validated field by field on read.</li>
+                <li>Export one JSON file, import it in another browser, or erase in two steps.</li>
+                <li>A build that opens with no account and no cookie banner.</li>
+              </ul>
+            </div>
+            <div class="panel open">
+              <h3>What it does not do</h3>
+              <ul>
+                <li>No account, no sync, no cloud.</li>
+                <li>No analytics, no fonts, no CDN, no tracking pixel.</li>
+                <li>No network call after the assets load.</li>
+                <li>No promise that clearing site data will spare your progress.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="made">
+        <div class="wrap">
+          <h2>How it was made, and why</h2>
+          <div class="prose">
+            <p>
+              I wanted a typing course I could keep. Every tool I tried wanted an
+              email address first, then sold me a streak I would lose the moment I
+              switched browsers. Typing practice is a few minutes a day. It does
+              not need a server, and it does not need analytics watching the
+              keyboard.
+            </p>
+            <p>
+              So the rules came before the features: the app keeps two keys in
+              local storage, makes no network calls, and ships as a single page
+              with lazy views. That constraint shaped the rest. With no server,
+              progress has to survive a corrupt store, a newer schema and a
+              blocked private-mode store, so the data layer is validated, versioned
+              and backed by an export file you own.
+            </p>
+            <p>
+              The stack is React 19, Vite and TypeScript, and nothing else at
+              runtime. No router, no state library, no chart package, no date
+              library, no CSS framework. Each would have been defensible; each is
+              bytes on a page that should open and let you type. Charts are small
+              SVGs, icons are local components, and navigation is one switch that
+              also owns scroll reset and focus.
+            </p>
+            <p>
+              The parts that took the longest were not features. They were the
+              measurement habits around them: hard gzip budgets checked by a script
+              on every build, a check suite that walks all 45 lessons and asserts
+              every character has a finger, a release path that types a full lesson
+              in three browser engines, and honest notes about what is still
+              unverified. A typing course asks people to spend weeks with it, so
+              the least I could do is know what the build actually does.
+            </p>
+            <p>
+              <a href="blog/why-i-built-keyflow.html">Read the full story</a>, or
+              the <a href="blog/build-log.html">build log with the bugs</a>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="limits">
+        <div class="wrap">
+          <h2>What is verified, and what is not</h2>
+          <div class="two-col">
+            <div class="panel ok">
+              <h3>Verified</h3>
+              <ul>
+                <li>45 lessons, 8,274 characters, three tracks, checked by script.</li>
+                <li>Eight-step release path in Chromium, Firefox and WebKit.</li>
+                <li>Layout from 320 px to 1440 px, including the 200% zoom reflow.</li>
+                <li>Keyboard focus order, focus return and result announcements.</li>
+                <li>Corrupt, partial, blocked and future storage all recover.</li>
+              </ul>
+            </div>
+            <div class="panel open">
+              <h3>Not verified</h3>
+              <ul>
+                <li>Safari on macOS or iOS, and real phones or tablets.</li>
+                <li>Screen readers: no NVDA, JAWS or VoiceOver session.</li>
+                <li>Field performance. The speed numbers are one local machine.</li>
+                <li>The security headers, which only a real host can apply.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="blog">
+        <div class="wrap">
+          <h2>From the build log</h2>
+          <ul class="post-list">
+            <li>
+              <p class="meta">December 2026 · 8 min read</p>
+              <h3>
+                <a href="blog/why-i-built-keyflow.html"
+                  >Why I built a typing course that refuses to grow</a>
+              </h3>
+              <p>
+                The rules behind Keyflow, why there is no account, and what the
+                byte budgets cost in features.
+              </p>
+            </li>
+            <li>
+              <p class="meta">December 2026 · 12 min read</p>
+              <h3>
+                <a href="blog/build-log.html"
+                  >Build log: a typing course in 149 kB</a>
+              </h3>
+              <p>
+                The bugs that only real checks found, the three-engine release
+                path, and the two languages that arrived last.
+              </p>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-foot">
+      <div class="wrap">
+        <div>
+          <div class="brand" style="margin-bottom: 10px">Keyflow</div>
+          <p class="foot-note">
+            A local-only typing course. Built with React 19, Vite and TypeScript.
+            Source, tests and the measured numbers live in the repository.
+          </p>
+        </div>
+        <div class="foot-links">
+          <a href="https://github.com/bindles/keyflow">Source</a>
+          <a href="https://github.com/bindles/keyflow#readme">README</a>
+          <a href="https://bindles.github.io/keyflow/app/">Open the app</a>
+          <a href="blog/">Blog</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

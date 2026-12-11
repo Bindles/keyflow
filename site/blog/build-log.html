@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#08090b" />
+    <title>Build log: a typing course in 149 kB — Keyflow</title>
+    <meta
+      name="description"
+      content="The bugs only real checks found, the three-engine release path, and the two interface languages that arrived last."
+    />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Build log: a typing course in 149 kB" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0b0d'/%3E%3Cpath d='M11 8v16M22 8l-7 8 7 8' stroke='%23c8f65d' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <header class="site-head">
+      <div class="wrap">
+        <a class="brand" href="../">
+          <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#0a0b0d" />
+            <path
+              d="M11 8v16M22 8l-7 8 7 8"
+              stroke="#c8f65d"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              fill="none"
+            />
+          </svg>
+          Keyflow
+        </a>
+        <nav class="head-nav" aria-label="Site">
+          <a href="../#how">How it works</a>
+          <a href="../#numbers">Numbers</a>
+          <a href="./" aria-current="page">Blog</a>
+          <a class="btn btn-primary" href="https://bindles.github.io/keyflow/app/"
+            >Open Keyflow</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <article class="post">
+        <div class="wrap">
+          <a class="back" href="./">← All posts</a>
+          <p class="meta">2026-12-11 · 12 min read · by bindles</p>
+          <h1>Build log: a typing course in 149 kB</h1>
+          <p class="lede">
+            What broke, what the checks caught, and what the numbers mean. Written
+            from the task list, not from memory.
+          </p>
+
+          <h2>Starting shape</h2>
+          <p>
+            The first build was 111.3 kB gzip for JavaScript and CSS in one chunk.
+            The release shape is 92.3 kB of initial JavaScript, 9.4 kB of initial
+            CSS, 0.8 kB of HTML, and 149.2 kB shipped in total across 17 assets.
+            Most of the reduction came from moving four views and the games into
+            lazy chunks, then paying some of it back when the lessons and the two
+            new languages needed real text.
+          </p>
+          <p>
+            The app is one initial route. <code>CourseView</code> is the only view
+            in the entry; the typing test, the progress page, the time-saved page,
+            the game hub and every lesson are dynamic imports that warm on hover,
+            focus or pointer-down.
+          </p>
+
+          <h2>Bugs that only real checks found</h2>
+          <h3>Lesson text drift</h3>
+          <p>
+            The check script walks all 45 lessons and asserts that every focus key
+            appears in the text, that every character has a finger mapping, and that
+            nothing falls outside printable ASCII. That is how the content stayed at
+            8,274 characters of text the finger model can actually explain, instead
+            of drifting into punctuation nobody had mapped.
+          </p>
+
+          <h3>A table that broke the page at 320 px</h3>
+          <p>
+            The progress run log forced the whole document to 391 px on a 320 px
+            screen. Rows now stack below 520 px, and the header stays in the DOM but
+            is visually hidden, so the table keeps its semantics for assistive
+            technology. The keyboard guide had the same problem in reverse: 14 keys
+            squeezed into 243 px gave 13 px caps. It now scrolls inside its own card
+            against a fixed board, and the caps grew to 19 px.
+          </p>
+
+          <h3>Silence at the end of every song</h3>
+          <p>
+            The rhythm synthesiser scheduled <code>bars × repeats</code> bars, but
+            the chart starts after an eight-beat intro, so the last few seconds of
+            every track played over silence. The schedule length is now derived from
+            the real chart end, and the check asserts for all three songs that the
+            music outlasts the final note. On the fixed build the final-note window
+            measured a non-zero output and the audio context closed 120 ms after the
+            chart ended.
+          </p>
+
+          <h3>A result nobody hears</h3>
+          <p>
+            The result screen announced itself through a live region that mounted
+            with its text already inside it, which is not reliably announced. The
+            heading now takes focus itself and carries the full sentence through
+            <code>aria-describedby</code>. The same pass returned focus to the plan
+            line when a lesson closes, focused the safe action of the delete
+            confirmation, and replaced fake tabs with honest toggle buttons.
+          </p>
+          <p>
+            The accessibility pass was byte-neutral. Every accessible name was paid
+            for by removing duplicate <code>title</code> attributes and shortening a
+            chart label.
+          </p>
+
+          <h3>Keys that went nowhere</h3>
+          <p>
+            A hidden browser tab drops key events. During a preview session the
+            typing did nothing and the keydown listener captured nothing — not an app
+            bug, but a testing trap. The acceptance harness now drives real key
+            events through the browser protocol, and the plan records that the Type
+            navigation item is index 2, not index 1, because the games sit before it.
+          </p>
+
+          <h2>The budget as a design tool</h2>
+          <p>
+            On 2026-12-07 the all-JavaScript total was 127,974 bytes against a
+            128,000 byte limit. Twenty-six bytes of headroom is not a budget, it is
+            a trap. Before raising it I audited the chunks: every module is
+            reachable, unused exports are already tree-shaken, and the cross-chunk
+            duplication is about 2.1 kB of string literals that are almost entirely
+            React's JSX boilerplate, so deduplicating would cost more code than it
+            saves. The optional chunks were already feature-minimum. The limit moved
+            from 125 kB to 126 kB with that measurement written down, because the
+            next feature would otherwise have failed for 26 bytes rather than for a
+            real reason.
+          </p>
+          <p>
+            The interface languages moved more limits, because text is the one thing
+            a bundler cannot shake out. Two rounds of raises on 2026-12-10 took
+            initial JS from 90 to 93 kB and the shipped total from 140 to 150 kB. The
+            trade is about 1.5 kB of header text every visitor pays for, plus about
+            1.1 kB more for each language someone actually picks, in exchange for a
+            course that does not switch back to English mid-lesson.
+          </p>
+
+          <h2>The release path in three engines</h2>
+          <p>
+            Per-feature checks do not prove the handoffs between features, so the
+            whole first-run path is one scripted run: fresh onboarding, a
+            94-character baseline, preferences, the plan, the first lesson typed in
+            full, exactly one store write, a reload, the progress and time-saved
+            reports, then corrupt storage, a half-valid store, storage that throws,
+            and a lazy chunk that 404s.
+          </p>
+          <p>
+            On 2026-12-10 the same eight steps passed in Edge 158.0.4370.61 over CDP,
+            Firefox 159.0 and WebKit 27.2 through Playwright builds, with the same
+            evidence in each: the wizard copy, the plan rows, the focused result
+            heading reading “3 of 3 stars”, one store write, the two-row run log with
+            192 characters typed, 86 hours a year, the alert-role crash card and a
+            working reload.
+          </p>
+          <p>
+            Only the wording of the module error differs. Chromium reports “Failed to
+            fetch dynamically imported module”, Firefox reports “error loading
+            dynamically imported module”, and WebKit reports “Importing a module
+            script failed.” The recovery is identical, so the check asserts the card
+            and the reload rather than one exact sentence. That is the kind of
+            difference a single-browser pass hides.
+          </p>
+
+          <h2>Two languages, three times the text</h2>
+          <p>
+            English lives in the entry bundle because it is the fallback and the
+            source of message keys, so a misspelled key fails the type check instead
+            of shipping an empty button. Spanish and German are lazy chunks of about
+            3.3 kB each, loaded only when someone picks them. The choice lives in its
+            own <code>keyflow.locale.v1</code> key rather than in the course store:
+            it has to work before a profile exists, and it should survive both
+            reset-all and a backup import, because a language is not progress.
+          </p>
+          <p>
+            Two things went wrong. Spanish at 320 px pushed the top bar 20 px wider
+            than the screen, because “Mecanografía” is longer than “Type”; the fix
+            was shorter labels plus <code>min-width: 0</code> and ellipsis, so the
+            next long language shrinks instead of breaking the page. Then the
+            dictionaries started collecting keys that said the same thing in two
+            places, so <code>bun run check</code> now fails when two keys in one
+            language hold the same text, compared without case or extra spacing.
+            Merging the duplicates it found took the dictionaries from 172 keys to
+            164.
+          </p>
+          <p>
+            A later wording pass rewrote the strings that read as word-for-word
+            copies of the English. A second read found five of those rewrites had
+            changed a meaning or broken a case — a Spanish “best streak” that had
+            lost the word “best”, a German clause that needed the dative — and those
+            five were fixed or reverted. The other 23 stayed. Layout was measured
+            again at 320 and 360 px in both languages, on the course home, the lesson
+            intro and the lesson result.
+          </p>
+
+          <h2>What the performance run said</h2>
+          <p>
+            <code>bun run perf</code> builds the app, serves it over loopback with
+            gzip 9, and drives headless Chromium with the DevTools Slow 4G preset and
+            4× CPU throttling. Five runs on one Windows 11 machine gave a 1,848 ms
+            cold load, 2,188 ms first contentful paint, 738 ms for the first lazy
+            navigation, 638 ms for the lesson intro, 14 ms to start a run and 9 ms
+            from key to the next frame (p95 20 ms).
+          </p>
+          <p>
+            Useful for before-and-after, useless as a field claim: one machine,
+            software rendering, loopback, no TLS, no HTTP/2, no CDN and no
+            real-user data.
+          </p>
+
+          <h2>What I would tell someone building the same</h2>
+          <ul>
+            <li>
+              Write the budgets before the features, then measure them in the same
+              script that builds. A budget you check by hand is a budget you will
+              break.
+            </li>
+            <li>
+              Test the failure paths with the same seriousness as the happy path.
+            </li>
+            <li>
+              Keep one owner per concern: one navigation owner, one typing session,
+              one storage module, one result surface.
+            </li>
+            <li>
+              Run the release path in more than one engine before you call it done.
+            </li>
+            <li>
+              Be honest about what is unverified. “Eight of eight in three engines”
+              is a better sentence than “works everywhere”, and it is the one you can
+              defend.
+            </li>
+          </ul>
+
+          <p style="margin-top: 32px">
+            <a class="btn btn-ghost" href="https://bindles.github.io/keyflow/app/"
+              >Try Keyflow →</a>
+          </p>
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-foot">
+      <div class="wrap">
+        <div>
+          <div class="brand" style="margin-bottom: 10px">Keyflow</div>
+          <p class="foot-note">
+            A local-only typing course. Built with React 19, Vite and TypeScript.
+          </p>
+        </div>
+        <div class="foot-links">
+          <a href="https://github.com/bindles/keyflow">Source</a>
+          <a href="https://bindles.github.io/keyflow/app/">Open the app</a>
+          <a href="../">Home</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

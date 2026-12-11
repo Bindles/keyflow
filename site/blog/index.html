@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#08090b" />
+    <title>Blog — Keyflow</title>
+    <meta
+      name="description"
+      content="Notes from building Keyflow: why it is local only, how the byte budgets shaped it, and what the tests found."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0b0d'/%3E%3Cpath d='M11 8v16M22 8l-7 8 7 8' stroke='%23c8f65d' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <header class="site-head">
+      <div class="wrap">
+        <a class="brand" href="../">
+          <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#0a0b0d" />
+            <path
+              d="M11 8v16M22 8l-7 8 7 8"
+              stroke="#c8f65d"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              fill="none"
+            />
+          </svg>
+          Keyflow
+        </a>
+        <nav class="head-nav" aria-label="Site">
+          <a href="../#how">How it works</a>
+          <a href="../#numbers">Numbers</a>
+          <a href="./" aria-current="page">Blog</a>
+          <a class="btn btn-primary" href="https://bindles.github.io/keyflow/app/"
+            >Open Keyflow</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" style="padding-bottom: 24px">
+        <div class="wrap" style="max-width: 760px">
+          <span class="eyebrow">Build notes</span>
+          <h1 style="font-size: clamp(2rem, 5vw, 3rem)">The Keyflow blog</h1>
+          <p class="lede">
+            Two long posts about one small app: why it exists, what the budgets
+            forced out of it, and what only a real browser run could find.
+          </p>
+        </div>
+      </section>
+
+      <section class="section" style="border-top: 0">
+        <div class="wrap" style="max-width: 760px">
+          <ul class="post-list">
+            <li>
+              <p class="meta">2026-12-11 · 8 min read</p>
+              <h3>
+                <a href="why-i-built-keyflow.html"
+                  >Why I built a typing course that refuses to grow</a>
+              </h3>
+              <p>
+                Every typing site wanted an email address first. Keyflow keeps two
+                local keys, makes no network calls, and measures every shipped
+                byte. This is the why, and what that decision cost.
+              </p>
+            </li>
+            <li>
+              <p class="meta">2026-12-11 · 12 min read</p>
+              <h3>
+                <a href="build-log.html">Build log: a typing course in 149 kB</a>
+              </h3>
+              <p>
+                The lesson-text check that kept 8,274 characters honest, a table
+                that broke a 320 px screen, silence at the end of every song, and
+                the eight-step release path that ran in three engines.
+              </p>
+            </li>
+          </ul>
+
+          <p style="margin-top: 34px; color: var(--muted); font-size: 0.92rem">
+            The same material is in the repository as Markdown:
+            <a href="https://github.com/bindles/keyflow/blob/main/docs/blog/building-keyflow.md"
+              >docs/blog/building-keyflow.md</a>.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-foot">
+      <div class="wrap">
+        <div>
+          <div class="brand" style="margin-bottom: 10px">Keyflow</div>
+          <p class="foot-note">
+            A local-only typing course. Built with React 19, Vite and TypeScript.
+          </p>
+        </div>
+        <div class="foot-links">
+          <a href="https://github.com/bindles/keyflow">Source</a>
+          <a href="https://bindles.github.io/keyflow/app/">Open the app</a>
+          <a href="../">Home</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

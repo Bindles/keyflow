@@ -1,0 +1,3 @@
+@import "//cdn.example.com/reset.css";
+.hero { background: url(https://cdn.example.com/a.png); }
+@font-face { font-family: X; src: url(//cdn.example.com/x.woff2); }

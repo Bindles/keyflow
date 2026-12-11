@@ -1,0 +1,27 @@
+{
+  "name": "keyflow",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "check": "bun scripts/check.ts",
+    "guard": "bun scripts/guard.ts",
+    "verify": "bun run check && bun run build && bun run guard",
+    "perf": "bun scripts/perf.ts",
+    "acceptance": "bun scripts/acceptance.ts",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.1.0"
+  }
+}

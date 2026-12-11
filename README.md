@@ -1,0 +1,661 @@
+# Keyflow
+
+A local-only typing course with a live finger guide, adaptive review, three
+tracks and a private record of every run. No account, no sync, no network calls.
+
+Keyflow runs in the browser, stores everything in the browser, and ships about
+**149 kB gzip in total**. It is a small product built with a large amount of
+discipline about what it refuses to add.
+
+- **App:** https://bindles.github.io/keyflow/app/
+- **Site and blog:** https://bindles.github.io/keyflow/
+- **Build log:** [docs/blog/building-keyflow.md](docs/blog/building-keyflow.md)
+
+---
+
+## Table of contents
+
+- [What it is](#what-it-is)
+- [Quick start](#quick-start)
+- [Requirements](#requirements)
+- [Scripts](#scripts)
+- [How the course works](#how-the-course-works)
+- [The course data](#the-course-data)
+- [The finger guide and adaptive review](#the-finger-guide-and-adaptive-review)
+- [Storage, backup and privacy](#storage-backup-and-privacy)
+- [Interface languages](#interface-languages)
+- [Architecture](#architecture)
+- [Repository map](#repository-map)
+- [Design rules that keep it small](#design-rules-that-keep-it-small)
+- [Testing](#testing)
+- [Budgets](#budgets)
+- [Performance](#performance)
+- [Browser support](#browser-support)
+- [Accessibility](#accessibility)
+- [Security headers](#security-headers)
+- [Deployment](#deployment)
+- [The project site and the blog](#the-project-site-and-the-blog)
+- [Limitations](#limitations)
+- [Roadmap](#roadmap)
+- [FAQ](#faq)
+- [Troubleshooting](#troubleshooting)
+- [Contributing](#contributing)
+- [Licence](#licence)
+- [Credits](#credits)
+
+## What it is
+
+Keyflow teaches touch typing with a real course rather than a timer.
+
+- **Three tracks.** Foundations starts on the home row and builds the movement
+  one key at a time (16 lessons). Everyday typing works on prose (11 lessons).
+  The code track covers syntax-shaped text, brackets and indentation (18
+  lessons).
+- **45 lessons and 8,274 characters of practice text**, checked for finger
+  mapping and printable ASCII by the repository's own check script.
+- **A real baseline.** Onboarding measures a short home-row passage, then turns
+  that score into a plan: track, daily goal, finger guide and a first lesson.
+- **A live finger guide.** Every key is mapped to the finger that should press
+  it, and the guide highlights that finger on the next key.
+- **Adaptive review.** The store keeps per-key accuracy and timing, so review
+  drills target the keys that actually cost time instead of repeating a fixed
+  list.
+- **Stars, XP, levels and streaks.** A lesson run is graded against its own speed
+  and accuracy target; a first pass earns full XP, a personal best earns less,
+  and repeats earn a small practice reward.
+- **Progress you can inspect.** A speed trend, a language split, a weak-key map,
+  finger accuracy and a run log. Lesson runs stay out of the test benchmarks.
+- **Time saved.** A small model converts current speed into minutes a day and
+  hours a year, with assumptions you can tune.
+- **Games that teach the same hands.** Rhythm Run is a falling-note game on the
+  home-row lanes, Word Rush is a 50-second word game, and Finger Flow runs five
+  guided finger drills. All music is synthesised in the browser.
+- **Three interface languages.** English, Spanish and German, picked in the top
+  bar, stored locally, applied to `html lang`.
+
+The app is a single page with one initial route. Everything else is a lazy chunk
+that warms on hover, focus or pointer-down.
+
+## Quick start
+
+```bash
+bun install
+bun run dev        # http://127.0.0.1:5173
+bun run verify     # data and logic checks, typecheck, build, guard
+bun run acceptance # release path in a real browser
+bun run perf       # local perceived-speed baseline (headless Chromium)
+```
+
+The production build goes to `dist/`. `bun run preview` serves it locally, but
+the security headers in `public/_headers` are applied by a host, not by the
+preview server.
+
+A build alone does not prove the app works. `bun run verify` is the definition of
+done, and `bun run acceptance` is the release path.
+
+## Requirements
+
+- **Bun 1.2 or newer** for the scripts. Node is not required; there is no
+  `package-lock.json`, no npm script wrapper and no bundler config beyond
+  `vite.config.ts`.
+- **A modern browser** with ES2022 modules, `structuredClone`-free code paths and
+  CSS nesting avoided on purpose. The build targets `es2022` and turns off Vite's
+  legacy `modulepreload` polyfill.
+- **A physical keyboard** to use the course. Phones and tablets get an honest
+  note instead of a pretend touch experience.
+- **No environment variables** are needed to run, build or test the app. One
+  optional variable, `KF_PLAYWRIGHT`, points the acceptance run at a Playwright
+  install so Firefox and WebKit can be tested without adding a dependency.
+
+## Scripts
+
+| Script | What it does | Ships? |
+| --- | --- | --- |
+| `bun run dev` | Vite dev server on `127.0.0.1:5173` | no |
+| `bun run build` | `tsc --noEmit` then `vite build` into `dist/` | yes |
+| `bun run preview` | Serves the built `dist/` on `127.0.0.1:4173` | no |
+| `bun run check` | Data, logic, storage, rhythm and locale assertions | no |
+| `bun run guard` | Dependencies, banned source patterns, headers, gzip budgets | no |
+| `bun run verify` | `check` → `build` → `guard`; the gate | no |
+| `bun run acceptance` | Eight-step release path in a real browser | no |
+| `bun run perf` | Local perceived-speed baseline in headless Chromium | no |
+
+The scripts in `scripts/` are outside the TypeScript `include` set and never
+reach `dist/`. They are not published.
+
+## How the course works
+
+1. **Setup.** Four steps: how you type today, a baseline passage, a daily goal and
+   finger-guide choice, then a plan with the first three lessons. The baseline can
+   be skipped and added later from the course plan.
+2. **The lesson loop.** Each lesson has a short intro with focus keys, a target,
+   your record and one tip. Start it and type the lesson text. <kbd>esc</kbd>
+   restarts, <kbd>tab</kbd> skips indentation, <kbd>backspace</kbd> corrects.
+3. **Grading.** Stars come from the lesson's own speed and accuracy target, not
+   from a global number. Three stars needs both. A pass (two stars) unlocks the
+   next lesson; repeating a failed lesson does not close a lesson you already
+   passed.
+4. **Review.** Smart review builds a drill from your weakest keys; the Flow test
+   is a longer set at a harder target. Both open inside the same lesson view, so
+   the result screen and the storage commit are the same code path as a lesson.
+5. **Progress.** Runs, per-key accuracy, activity by day and best arcade scores
+   are stored together under one schema. One completed run is one write.
+
+The typing surface has three parts: the code text with per-character state, the
+live stats bar (WPM, accuracy, time, combo) and the keyboard guide. Escape
+restarts the current run, Tab moves the caret to the next indentation point,
+Backspace steps back a character, and the guide can be turned off from the plan
+line.
+
+## The course data
+
+`src/data/course.ts` holds the tracks, lesson metadata and the text you type.
+`src/data/snippets.ts` holds the extra passages used by the typing test. Every
+lesson declares:
+
+| Field | Meaning |
+| --- | --- |
+| `id` | Stable slug, used by the store and by progress |
+| `title`, `subtitle` | Course copy, English in every language |
+| `track` | `foundations`, `everyday` or `code` |
+| `focus` | The keys the lesson is built around |
+| `text` | The practice text, printable ASCII only |
+| `tip` | One coaching line shown before the run |
+| `target` | Speed and accuracy needed for three stars |
+| `stars` | Per-star thresholds used by the grader |
+
+`bun run check` walks all 45 lessons and fails if a lesson id repeats, a focus key
+never appears in its text, a character has no finger mapping, or a character
+falls outside printable ASCII. That is how the content stayed at 8,274
+characters the finger model can explain.
+
+## The finger guide and adaptive review
+
+`src/lib/fingers.ts` maps every character to a finger and a hand. The guide draws
+a keyboard whose keys are grouped by finger, then highlights the finger for the
+next key; with the guide off, the board stays visible but grey.
+
+`src/lib/drill.ts` builds review drills. It ranks stored keys by a blend of
+accuracy loss and hesitation, takes the worst offenders, and assembles text that
+repeats them in short patterns. A drill needs enough history to be meaningful;
+without it, review falls back to the lesson you just finished. `src/lib/progress.ts`
+turns stored runs into the speed trend, the key map and the finger accuracy
+table; `src/lib/results.ts` formats one run into the six shared metrics.
+
+## Storage, backup and privacy
+
+- Everything lives in this browser. Three keys:
+  `keyflow.store.v1` (the course), `keyflow.impact.v1` (time-saved assumptions)
+  and `keyflow.locale.v1` (interface language).
+- There is no account, no server, no cookie and no telemetry. `localStorage`
+  appears only in `src/lib/storage.ts` and `src/lib/impact.ts`; everything else
+  calls typed helpers.
+- The store document is a versioned envelope:
+
+```json
+{
+  "version": 2,
+  "data": {
+    "results": [
+      {
+        "id": "r_1",
+        "kind": "lesson",
+        "lessonId": "home-base",
+        "when": "2026-12-10T18:12:04.000Z",
+        "wpm": 47.2,
+        "accuracy": 100,
+        "consistency": 81,
+        "seconds": 12.4,
+        "chars": 98,
+        "stars": 3,
+        "attempt": 1,
+        "xp": 170,
+        "keys": { "a": { "hits": 12, "misses": 0, "ms": 2140 } }
+      }
+    ],
+    "keys": {},
+    "lessons": { "home-base": { "stars": 3, "attempts": 1, "bestWpm": 47.2 } },
+    "profile": {
+      "experience": "new",
+      "fingers": "few",
+      "dailyGoal": 20,
+      "guide": true,
+      "baseline": { "wpm": 44, "accuracy": 100, "when": "2026-12-10T18:05:00.000Z" }
+    },
+    "activity": [],
+    "arcade": {}
+  }
+}
+```
+
+- The older bare object is still readable as legacy v1 and is upgraded on the
+  next write, not on read.
+- A document written by a newer Keyflow is never overwritten. It is parsed only
+  for safe display, the app shows one read-only notice, and every commit is
+  blocked. That is the whole point of the version check.
+- Parsed records are validated field by field. Bad records are dropped rather
+  than trusted, and corrupt JSON falls back to onboarding while preserving the
+  original value.
+- Blocked storage, private mode and quota errors do not stop the first paint or a
+  typing session.
+- **Backup, move, erase.** Export writes one JSON file carrying the store and the
+  time-saved assumptions. Import validates the envelope, the record shapes, the
+  assumptions, the file size and the schema version, shows a summary, and
+  replaces data only after an explicit confirmation. Reset-all is a two-step
+  confirmation that removes every local key and returns to onboarding.
+- History is capped at 250 results and 180 activity days. Summaries are stored,
+  never full lesson text, and nothing personal is stored at all.
+
+## Interface languages
+
+The interface ships in **English, Spanish and German**. Pick one from the
+`EN / ES / DE` control in the top bar.
+
+- `src/lib/i18n.ts` owns the message keys, the English dictionary,
+  `resolveLocale` and `translate`. English lives in the entry bundle because it is
+  the fallback and the source of truth; a misspelled key fails `tsc`.
+- `src/locales/es.ts` and `src/locales/de.ts` are lazy chunks of about 3.3 kB
+  each, loaded only when someone picks them and cached for the tab.
+- `src/lib/useLocale.ts` subscribes to the preference and keeps
+  `document.documentElement.lang` in step.
+- The choice is stored as `keyflow.locale.v1`, outside the course store, so it
+  works before a profile exists and survives reset-all and backup import.
+- **169 keys per language.** `bun run check` fails on a missing key, an empty
+  string, a `{placeholder}` mismatch, or two keys in one language that hold the
+  same text (compared without case or extra spacing).
+- Translated surface: navigation, top-bar status and tooltips, the hardware
+  keyboard note, the footer hint, the read-only card, the course hero, the plan
+  line, the whole setup wizard, the lazy-view loading label, the lesson intro, the
+  typing screen and its hints, the result screen, the baseline test and the panel.
+- Not translated, on purpose: lesson titles, subtitles, practice text, the
+  pre-run tip, game copy and the method section. Those are the course, not the
+  interface.
+
+**To add a language:** add one file in `src/locales/` with the same keys and
+placeholders, add an entry to `LOCALES` in `src/lib/i18n.ts`, and run
+`bun run check`. There is no build step and no translation service.
+
+## Architecture
+
+```
+src/
+  App.tsx                 shell, navigation owner, lazy view loading
+  main.tsx                mount
+  styles.css              tokens, shell, chrome
+  course.css              course home, path, lessons, results
+  views/
+    CourseView.tsx        hero, plan strip, lesson and baseline loading
+    course/               dashboard, path, method sections
+    LessonView.tsx        lesson intro, run, result
+    TypeView.tsx          standalone typing test
+    ProgressView.tsx      trends, key map, run log, data panel
+    ImpactView.tsx        time-saved model
+    FunView.tsx           game hub
+    SetupWizard.tsx       four-step onboarding
+  components/             run surface, code surface, result screen, charts,
+                          keyboard guide, stars, data panel, error boundary
+  fun/                    rhythm engine, songs, scoring, three games, audio
+  data/                   lesson text, snippets, track definitions
+  lib/                    storage, backup, typing session and maths, drill,
+                          fingers, results, progress (grading, XP, trends),
+                          formatting, impact, i18n, useLocale, types
+  locales/                es, de
+scripts/
+  check.ts                data, logic, storage, rhythm, locale assertions
+  guard.ts                dependencies, banned patterns, headers, budgets
+  acceptance.ts           eight-step browser release path
+  perf.ts, perf/          perceived-speed harness (CDP transport, gzip server)
+site/                     static project site and blog (GitHub Pages)
+docs/                     marketing copy, blog sources
+public/_headers           security and cache policy for a static host
+```
+
+## Repository map
+
+| Path | What lives there |
+| --- | --- |
+| `index.html` | The shell: title, description, social meta, inline theme colour, mount point |
+| `src/App.tsx` | Navigation, lazy loading, crash boundary wiring, footer |
+| `src/components/RunSurface.tsx` | The typing run: stats, code surface, guide, hints, result |
+| `src/components/CodeText.tsx` | The `CodeSurface`: per-character rendering, caret and focus handling |
+| `src/lib/useTypingSession.ts` | The run state machine: input, corrections, timing, finish |
+| `src/lib/storage.ts` | The only store owner: parse, validate, migrate, commit |
+| `src/lib/backup.ts` | Export and import, with every rejection rule |
+| `src/lib/typing.ts` | Pure typing maths: WPM, accuracy, consistency, combo |
+| `src/lib/progress.ts` | Grading (`gradeLesson`), levels, streaks, trends and the key map |
+| `src/fun/rhythm.ts` | Chart clock and scheduler, independent of Web Audio |
+| `src/fun/audio.ts` | The synth, built on a small fake-able context |
+| `scripts/guard.ts` | The gate's last line: bytes, bans, headers, dependency allowlist |
+| `site/` | Landing page, blog index and two posts; plain HTML and CSS |
+| `.github/workflows/pages.yml` | Builds, verifies and publishes the site and the app |
+
+## Design rules that keep it small
+
+- **One initial route.** `CourseView` is the only view in the entry. `TypeView`,
+  `ProgressView`, `ImpactView`, `FunView` and `LessonView` are dynamic imports.
+- **One typing owner.** `useTypingSession` owns a run; `RunSurface.tsx` owns the
+  live stats, the code surface, the guide, the footer and the shared result
+  screen. Views configure it; they do not copy it.
+- **One storage owner.** `localStorage` appears in two files, both with typed
+  helpers around it.
+- **One result surface.** Type and lesson runs share `ResultScreen`: one WPM
+  header, six metrics, one timeline chart and one Enter-to-continue guard.
+- **No runtime dependency beyond React.** No router, no state library, no chart
+  library, no date library, no icon package, no CSS framework. Charts are small
+  SVGs; icons are local components; dates are a few hundred bytes.
+- **No remote asset, ever.** The guard fails the build on a remote URL in CSS or
+  HTML, and `bun run check` scans the source for `fetch`, `WebSocket`,
+  `sendBeacon` and `XMLHttpRequest`.
+
+## Testing
+
+**`bun run check`** covers data and pure logic:
+
+- every lesson id, text, focus key, finger mapping and printable character;
+- tracks, drills, combo, dates, grading and level maths;
+- the rhythm scheduler, derived from the chart end, against a fake Web Audio
+  context and a controlled clock, including pause and resume;
+- two-key jump input through the production keydown adapter, in both orders;
+- storage parsing for legacy, current, malformed and future documents, plus the
+  read-only gate;
+- backup envelope round trip and every rejection rule;
+- shared result metrics and timeline shaping;
+- locale completeness, placeholders, duplicate text, fallback and interpolation.
+
+**`bun run build`** runs `tsc --noEmit` and the production build. TypeScript is
+strict, with `noUnusedLocals`, `noUnusedParameters`, `noFallthroughCasesInSwitch`
+and `verbatimModuleSyntax`.
+
+**`bun scripts/guard.ts`** checks the dependency allowlist, banned source
+patterns, the security headers, the cache policy and the byte budgets. It parses
+real imports with the TypeScript AST and self-tests its own scanners against
+probes and fixtures.
+
+**`bun run acceptance`** drives the release path in a real browser with real key
+and mouse events. Eight steps:
+
+1. The default shell is English and storage is empty.
+2. Onboarding, a 94-character baseline, preferences and the plan.
+3. A full lesson typed with exactly one store write.
+4. Reload, then the progress and time-saved reports.
+5. Corrupt JSON falls back to onboarding.
+6. A half-valid store keeps the good record and drops the bad one.
+7. A store that throws still lets the wizard run; the language picker sets
+   `html lang`, stores the choice and translates the tooltips.
+8. Spanish on a seeded lesson: the brief, the typing hints, the footer, the
+   result screen, and back to English without a reload.
+
+Chromium runs over CDP with no extra package. Firefox and WebKit need a Playwright
+install outside the project:
+
+```bash
+mkdir -p /tmp/kf-pw && cd /tmp/kf-pw
+printf '{"name":"kf-pw","private":true,"type":"module"}\n' > package.json
+bun add playwright@1.65.2
+cd - && KF_PLAYWRIGHT="$(cygpath -w /tmp/kf-pw)" bun run acceptance -- --skip-build --browser firefox
+```
+
+**`bun run perf`** builds the app, serves `dist` with gzip 9 over loopback and
+drives headless Chromium with the DevTools Slow 4G preset and 4× CPU throttling.
+It prints a table by default, JSON with `--json`, and warns below three runs that
+the result is a smoke test, not a baseline.
+
+## Budgets
+
+All sizes are gzip bytes at level 9. "Initial" means what `dist/index.html` loads
+before any interaction. Measured on 2026-12-10.
+
+| Budget | Limit | Current |
+| --- | ---: | ---: |
+| Initial JS | 93 kB | 92.3 kB |
+| Initial CSS | 10 kB | 9.4 kB |
+| Initial HTML | 3 kB | 0.8 kB |
+| Initial total | 103 kB | 101.7 kB |
+| Total JS, all lazy chunks | 135 kB | 134.1 kB |
+| Total CSS, all chunks | 14 kB | 13.9 kB |
+| Largest single JS chunk | 93 kB | 92.3 kB |
+| JS/CSS assets | 18 | 17 |
+| Total shipped gzip | 150 kB | 149.2 kB |
+
+The budgets are enforced by `bun scripts/guard.ts`, which measures every shipped
+byte and fails the build on a violation. They are not targets to grow into.
+
+A limit is either fixed or raised on purpose. Every raise in the repository has a
+dated reason: what was added, what was measured, what was traded, and why a
+smaller option was not enough.
+
+| Date | Change | Reason |
+| --- | --- | --- |
+| 2026-12-07 | All JS 125 → 126 kB | 26 bytes of headroom after the accessibility pass; an audit found no removable weight |
+| 2026-12-10 | Initial JS 90 → 93, total 100 → 102, all JS 126 → 132, largest 90 → 92, shipped 140 → 147, assets 16 → 18 | English, Spanish and German interface; translated text cannot be tree-shaken |
+| 2026-12-10 | Initial total 102 → 103, all JS 132 → 135, largest 92 → 93, shipped 147 → 150 | Lesson intro, typing screen and result screen moved into the dictionaries |
+
+A silent raise, a suppression, or a skipped check is a bug, not a release.
+
+## Performance
+
+`bun run perf` builds the app, serves it with gzip 9 over loopback, and drives
+headless Chromium with the DevTools Slow 4G preset and 4× CPU throttling at
+1280×900. Five runs on 2026-12-04 on one Windows 11 machine (11th Gen i5-11400,
+software rendering) gave:
+
+| Stage | Median |
+| --- | ---: |
+| Cold load | 1,848 ms |
+| First contentful paint | 2,188 ms |
+| Largest contentful paint | 2,188 ms |
+| First navigation | 738 ms |
+| Lesson intro | 638 ms |
+| Lesson start | 14 ms |
+| Typing key to next frame | 9 ms (p95 20 ms) |
+
+These are local headless numbers from one machine, not field data. There is no
+CrUX, no real-user monitoring, and no CDN or TLS in the measurement. Contentful
+paint lands about 0.35 s after the load event, so a change that only shrinks bytes
+is not automatically a perceived improvement. A later run on the split course
+build reproduced the same shape within run-to-run noise.
+
+## Browser support
+
+Verified on 2026-12-10 with the same eight-step path at 1280×900:
+
+| Engine | Build used | Result |
+| --- | --- | --- |
+| Chromium | Edge 158.0.4370.61 (CDP) | 8/8 |
+| Firefox | Firefox 159.0 (Playwright build) | 8/8 |
+| WebKit | WebKit 27.2 (Playwright build) | 8/8 |
+
+One honest difference between engines: a failed dynamic import reports different
+wording. Chromium says "Failed to fetch dynamically imported module", Firefox says
+"error loading dynamically imported module", and WebKit says "Importing a module
+script failed." The crash card, its role and the recovery are identical.
+
+## Accessibility
+
+- Focus is never dropped when a view, lesson or dialog closes. A result screen
+  focuses its own heading, a closed lesson returns focus to the plan line, and a
+  confirmation focuses its safe action and returns to the trigger.
+- Results are announced properly. The result heading carries the full sentence
+  through `aria-describedby` instead of a live region that mounts with its text
+  already inside it.
+- Pickers and track switchers are toggle buttons with `aria-pressed` and a named
+  group, not tabs without a tabpanel.
+- Charts carry a value-bearing label, star rows are labelled images, and heat-map
+  keys announce their own accuracy instead of relying on colour.
+- Layout was checked from 320 px to 1440 px, including the 720 px reflow that
+  200% zoom produces. No page-level horizontal scrolling.
+- `prefers-reduced-motion: reduce` is handled globally: the caret blink, confetti
+  and judge pop are suppressed.
+- The lowest measured text contrast is 4.87:1, above the WCAG AA threshold. Card
+  backgrounds are gradients, so real ratios on cards are slightly lower than the
+  sampled figure.
+
+Known limit: typing a lesson with a screen reader is impractical. The code surface
+is a run of 32-character spans under one label, which is readable, but
+per-character feedback is visual.
+
+## Security headers
+
+`public/_headers` is deliberately strict and ships with the app:
+
+- `Content-Security-Policy: default-src 'self'; script-src 'self'; ...;
+  object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`
+- `Cross-Origin-Opener-Policy: same-origin`
+- `Cross-Origin-Resource-Policy: same-origin`
+- `Permissions-Policy: camera=(), microphone=(), geolocation=()`
+- `Referrer-Policy: strict-origin-when-cross-origin`
+- `X-Content-Type-Options: nosniff`
+- `X-Frame-Options: DENY`
+- `Cache-Control: public, max-age=31536000, immutable` for `/assets/*`
+- `Cache-Control: no-cache` for `/` and `/index.html`
+
+The guard test asserts these directives, so a header cannot quietly disappear.
+The file is only applied by a host that understands it (Netlify, Cloudflare Pages,
+and similar). A plain static server ignores it, and so does `vite preview`.
+
+## Deployment
+
+The app is static files. There is no server code, no database and no rewrite
+rule, because it is a single page with hash-free client state.
+
+**GitHub Pages.** `.github/workflows/pages.yml` builds the app, runs the full gate,
+then publishes two things: the project site from `site/` at the root, and the
+production build at `/app/`. The workflow runs on every push to `main` and can be
+started by hand.
+
+**Any static host.** Copy `dist/` to the host, then apply `public/_headers` (or
+the host's equivalent). Check the result with `curl -I` on `/`, `/index.html` and
+one hashed asset; confirm `no-cache` on the shell, `immutable` on assets, and no
+source maps. Then run the acceptance path against the deployed origin, not
+localhost.
+
+**Known gap (K-09).** The headers have never been verified at a real edge, because
+GitHub Pages does not let you set response headers. Choose a host that does, set
+the same policy there, and record the `curl -I` output before claiming it.
+
+## The project site and the blog
+
+`site/` is a small static site, plain HTML and one CSS file, no build step and no
+JavaScript. It links to the app, explains the course, shows the measured numbers,
+and hosts two posts:
+
+- [Why I built a typing course that refuses to grow](site/blog/why-i-built-keyflow.html)
+- [Build log: a typing course in 149 kB](site/blog/build-log.html)
+
+The same build log also lives in the repository as Markdown at
+[docs/blog/building-keyflow.md](docs/blog/building-keyflow.md). Launch copy, FAQ
+and the "what not to claim" list are in [docs/marketing.md](docs/marketing.md).
+
+## Limitations
+
+- **Physical keyboard only.** There is no touch typing path, by design. Phones
+  and tablets get an honest note, not a pretend keyboard.
+- **Local data only.** Clearing browser storage, or a browser that evicts it,
+  loses progress unless you exported a backup. Import and reset exist for this.
+- **No sync, no accounts.** A deliberate product choice, not a missing feature.
+- **No offline install.** There is no service worker. A loaded page keeps
+  working, but a reload needs the server.
+- **No committed browser regression.** The acceptance script is manual. It is not
+  part of `verify`, and it is not wired into CI. The Pages workflow does run
+  `verify`, so the gate blocks a broken publish.
+- **Safari is unverified.** WebKit engine runs are evidence about the engine, not
+  about Safari's storage and privacy behaviour.
+- **Headers are unverified at a real edge.** GitHub Pages cannot set them; see
+  [Deployment](#deployment).
+- **Only the interface is translated.** Lesson texts, practice snippets, game copy
+  and the method section are English in all three languages.
+- **Spanish and German are the author's own writing.** No native review, so a
+  wording mistake is possible. A later pass fixed five strings that had changed a
+  meaning or broken a case.
+
+## Roadmap
+
+The plan lives in [TASKS.md](TASKS.md), one active task at a time, with dated
+evidence for everything done.
+
+- **K-09: verify edge headers.** Blocked on a host that can set response headers.
+- Then the release gate: a clean-install `verify`, uninflated budgets, a recorded
+  acceptance pass, and documentation that matches the build.
+
+Everything else is done and recorded with its evidence: the cross-browser pass,
+the accessibility audit, the responsive pass, backup and migration, the rhythm
+engine coverage, and the interface languages.
+
+## FAQ
+
+**Is it free?** The app runs locally and the repository is public. The licence is
+not chosen yet, so the code is not formally open source until a licence file is
+added. See [Licence](#licence).
+
+**Where is my data?** In this browser, under three local keys. There is no server
+and no account. If you clear site data, the progress goes with it.
+
+**Does it work offline?** There is no service worker, so there is no installable
+offline mode. Once the page is loaded it needs no network, and it never sends
+anything anywhere. A reload needs the server again.
+
+**Why no accounts?** A typing course does not need one. Local data plus an export
+file covers moving between browsers, and it keeps the app small and private. The
+trade is honest: sync and multi-device progress are not included.
+
+**Can I import and export?** Yes. Export writes one JSON file with your store and
+the time-saved assumptions. Import checks format, version, record shapes and file
+size, shows a summary, and replaces data only after you confirm. Reset-all is a
+two-step erase.
+
+**Does it teach code?** Yes. The code track covers syntax-shaped text, brackets and
+indentation, and Tab skips indentation in any lesson.
+
+**Does it work on a phone?** You can read it on a phone, and a paired hardware
+keyboard works once the code surface is focused. There is no touch typing path.
+
+**How big is it?** About 149 kB gzip for everything: 92.3 kB of initial
+JavaScript, 9.4 kB of initial CSS, 0.8 kB of HTML, and the rest in lazy chunks,
+including the Spanish and German dictionaries. The guard test fails the build if a
+limit is crossed.
+
+## Troubleshooting
+
+- **`bun: command not found`.** Install Bun, or run the scripts with the Bun
+  binary that ships with your tooling. Node alone will not run `scripts/*.ts`.
+- **The acceptance run cannot find a browser.** The Chromium column needs Edge or
+  Chrome installed. Firefox and WebKit need `KF_PLAYWRIGHT`; see [Testing](#testing).
+- **The acceptance run types nothing.** A hidden or backgrounded browser tab drops
+  key events. Keep the window visible, or use the CDP driver, which sends real key
+  events to a headless page.
+- **`guard` fails on bytes.** That is the gate doing its job. Trim the change or
+  raise the limit deliberately with the measurement written down in
+  [TASKS.md](TASKS.md) and [AGENTS.md](AGENTS.md).
+- **The app shows a read-only notice.** Your store was written by a newer Keyflow.
+  Update the app; nothing is overwritten.
+- **Progress disappeared.** Storage was cleared or evicted. Import a backup; the
+  store is plain JSON and readable.
+
+## Contributing
+
+- Run `bun run verify` before you open a pull request. A green build is the minimum.
+- Do not add a runtime dependency without a written reason in the issue.
+- Do not widen a budget, skip a check or add a suppression to make a change pass.
+  Fix the change, or argue for the limit in the same place the reason lives.
+- Course text goes through `bun run check`: printable ASCII only, every focus key
+  present, every character mapped to a finger.
+- New interface strings go into `src/lib/i18n.ts` and all three locale files, then
+  through `bun run check` for placeholders and duplicates.
+- Read [AGENTS.md](AGENTS.md) first. It is the engineering rulebook, not a
+  formality.
+
+## Licence
+
+No licence file is present in this repository yet, so the licence is not chosen.
+Until one is added, treat the code as all rights reserved. If you want to use it,
+open an issue and ask.
+
+## Credits
+
+- Lesson text, snippets, drills and method copy are original to this project.
+- All game audio is synthesised at runtime with the Web Audio API. No recordings,
+  no commercial tracks, and no lyrics ship with the app.
+- No third-party fonts, icons, analytics or tracking pixels are used.
+- Built with React 19, Vite and TypeScript. Bun runs the scripts.
+- The method section cites the public research it draws on, with links, and makes
+  no claim beyond what those sources say.

@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#08090b" />
+    <title>Why I built a typing course that refuses to grow — Keyflow</title>
+    <meta
+      name="description"
+      content="The rules behind Keyflow: no account, no network calls, hard byte budgets, and what those constraints cost in features."
+    />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Why I built a typing course that refuses to grow" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0b0d'/%3E%3Cpath d='M11 8v16M22 8l-7 8 7 8' stroke='%23c8f65d' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <header class="site-head">
+      <div class="wrap">
+        <a class="brand" href="../">
+          <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#0a0b0d" />
+            <path
+              d="M11 8v16M22 8l-7 8 7 8"
+              stroke="#c8f65d"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              fill="none"
+            />
+          </svg>
+          Keyflow
+        </a>
+        <nav class="head-nav" aria-label="Site">
+          <a href="../#how">How it works</a>
+          <a href="../#numbers">Numbers</a>
+          <a href="./" aria-current="page">Blog</a>
+          <a class="btn btn-primary" href="https://bindles.github.io/keyflow/app/"
+            >Open Keyflow</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <article class="post">
+        <div class="wrap">
+          <a class="back" href="./">← All posts</a>
+          <p class="meta">2026-12-11 · 8 min read · by bindles</p>
+          <h1>Why I built a typing course that refuses to grow</h1>
+          <p class="lede">
+            A typing course should be small enough to open, use and forget. This is
+            the why, the rules it produced, and what those rules cost.
+          </p>
+
+          <h2>The problem with typing tools</h2>
+          <p>
+            Every typing site I tried wanted something before it would show me a
+            lesson. An email address, usually. Then a streak, which lived on their
+            server and which I lost the moment I switched browsers or cleared site
+            data. A few wanted a subscription for the part with the actual
+            curriculum in it. None of them could tell me which fingers were slow,
+            because a timer does not know about fingers.
+          </p>
+          <p>
+            Typing practice is a few minutes a day. It does not need an account. It
+            does not need a server, and it certainly does not need analytics
+            watching every keystroke. So I wrote down the rules first, then built
+            the app inside them.
+          </p>
+
+          <h2>Four rules</h2>
+          <p>
+            <strong>One: local only.</strong> The app keeps two keys in
+            <code>localStorage</code> and makes no network calls at all — no fonts,
+            no CDN, no telemetry. A check script scans the source for
+            <code>fetch</code>, <code>WebSocket</code>, <code>sendBeacon</code> and
+            <code>XMLHttpRequest</code>, and the guard test fails the build if a
+            remote URL appears in the CSS or the HTML.
+          </p>
+          <p>
+            <strong>Two: React and almost nothing else.</strong> React 19, Vite and
+            TypeScript. No router, no state library, no chart package, no date
+            library, no icon pack, no CSS framework. Each would have been
+            defensible; each is bytes on a page that should open and let you type.
+          </p>
+          <p>
+            <strong>Three: measure every byte.</strong> Hard gzip budgets for the
+            initial payload, all JavaScript including lazy chunks, all CSS, the
+            largest chunk, the asset count and the total shipped size. A guard
+            script measures them on every build. A budget is either fixed or raised
+            on purpose, with the reason and the measurement written down next to
+            it.
+          </p>
+          <p>
+            <strong>Four: test the failure paths.</strong> Corrupt JSON, a
+            half-valid store, a store that throws in private mode, a store written
+            by a newer build, and a lazy chunk that 404s. Those are where the blank
+            screens live, and none of them show up in a happy-path demo.
+          </p>
+
+          <h2>What the rules forced out</h2>
+          <p>
+            The budgets made three decisions for me, and I still like all three.
+          </p>
+          <p>
+            The shared result screen stayed in the typing chunk instead of becoming
+            its own file. Splitting looked tidy until I measured it: a separate
+            chunk costs about 1.2 kB, and a manual chunk is preloaded into the
+            initial payload, so the cleaner structure would have made the first
+            visit heavier.
+          </p>
+          <p>
+            The games are lazy. Rhythm Run, Word Rush and Finger Flow add 12.0 kB
+            of JavaScript and 4.6 kB of CSS to the optional total and 0.4 kB to the
+            initial payload, because they load on demand. You can use the course
+            forever and never download the rhythm game.
+          </p>
+          <p>
+            And the keyboard guide, the charts, the icons and the date formatting
+            are all local code. A chart library would have been faster to write and
+            would have been one more thing to keep alive.
+          </p>
+
+          <h2>What it cost</h2>
+          <p>
+            No sync is a real cost, not a principle I enjoy. If you use Keyflow on
+            two computers, the two stores are separate. The honest answer is an
+            export file: one button writes your store and your time-saved
+            assumptions as JSON, and import checks the envelope, the record shapes
+            and the schema version before it replaces anything.
+          </p>
+          <p>
+            No offline install is the second cost. There is no service worker, so a
+            reload needs the server. Once the page is loaded it needs nothing, but
+            I am not going to pretend it is an installed app.
+          </p>
+          <p>
+            The third cost is scope. The interface exists in English, Spanish and
+            German, and the practice text is English in all three. Translating 8,274
+            characters of lesson text three times is a content project, not a
+            feature, and it would turn every typo in a lesson into a translation
+            bug. The interface is the part a new learner meets first, so it got the
+            work.
+          </p>
+
+          <h2>How it was actually built</h2>
+          <p>
+            The project ran in numbered tasks, one active at a time, each with its
+            evidence recorded before the next one started. Four of them shaped the
+            app more than the rest.
+          </p>
+          <p>
+            <strong>Split the course view by screen.</strong> One file mixed the
+            dashboard, the plan strip, track state, generated drills and static
+            method copy. Splitting it into dashboard, path and method sections made
+            a change to one screen stop risking the other two — and it shaved 90
+            bytes, because the split removed some duplicated setup.
+          </p>
+          <p>
+            <strong>Measure perceived speed.</strong> A byte budget is not a speed
+            claim. A small harness now serves the production build over loopback
+            with a Slow 4G profile and 4× CPU throttling and measures cold load,
+            first contentful paint, first navigation, lesson intro, lesson start and
+            key-to-frame latency. The number I did not expect: contentful paint
+            lands about 0.35 s <em>after</em> the load event, so a change that only
+            shrinks bytes is not automatically a perceived improvement.
+          </p>
+          <p>
+            <strong>Run the whole path in three engines.</strong> Per-feature checks
+            do not prove the handoffs. One scripted run does the whole first-run
+            path: onboarding, a 94-character baseline, the plan, a full lesson,
+            exactly one store write, a reload, the reports, then three storage
+            failures and a blocked chunk. It runs in Chromium over CDP with no extra
+            package, and in Firefox and WebKit through Playwright builds pointed to
+            by an environment variable, so Playwright never becomes an app
+            dependency.
+          </p>
+          <p>
+            <strong>Audit accessibility, then the narrow layouts.</strong> The
+            accessibility pass found that a finished run unmounted the element that
+            had focus, so the next Tab restarted at the top of the page, and that
+            the result was announced through a live region that mounted with its
+            text already inside it — which is not reliably announced. The responsive
+            pass found a run table that forced a 320 px phone to 391 px, and a
+            keyboard guide squeezed to 13 px caps.
+          </p>
+
+          <h2>What is still open</h2>
+          <p>
+            The app has never been served from a real origin with its security
+            headers applied. A static host applies <code>public/_headers</code> or
+            it does not; a local preview server definitely does not. Safari on
+            macOS and iOS is unverified, and WebKit on Windows is evidence about the
+            engine, not about Safari's storage eviction. No screen reader session
+            has been recorded. The speed numbers come from one Windows machine, so
+            they are useful for before-and-after, useless as a field claim.
+          </p>
+          <p>
+            None of that is hidden in the repository. The README keeps a list of
+            what is not verified, and the acceptance run prints what it actually
+            saw rather than a green tick.
+          </p>
+
+          <p style="margin-top: 32px">
+            <a class="btn btn-ghost" href="build-log.html">Next: the build log →</a>
+          </p>
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-foot">
+      <div class="wrap">
+        <div>
+          <div class="brand" style="margin-bottom: 10px">Keyflow</div>
+          <p class="foot-note">
+            A local-only typing course. Built with React 19, Vite and TypeScript.
+          </p>
+        </div>
+        <div class="foot-links">
+          <a href="https://github.com/bindles/keyflow">Source</a>
+          <a href="https://bindles.github.io/keyflow/app/">Open the app</a>
+          <a href="../">Home</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
