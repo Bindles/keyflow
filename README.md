@@ -407,13 +407,13 @@ before any interaction. Measured on 2026-12-10.
 
 | Budget | Limit | Current |
 | --- | ---: | ---: |
-| Initial JS | 93 kB | 92.3 kB |
+| Initial JS | 93 kB | 92.4 kB |
 | Initial CSS | 10 kB | 9.4 kB |
 | Initial HTML | 3 kB | 0.8 kB |
-| Initial total | 103 kB | 101.7 kB |
+| Initial total | 103 kB | 101.8 kB |
 | Total JS, all lazy chunks | 135 kB | 134.1 kB |
 | Total CSS, all chunks | 14 kB | 13.9 kB |
-| Largest single JS chunk | 93 kB | 92.3 kB |
+| Largest single JS chunk | 93 kB | 92.4 kB |
 | JS/CSS assets | 18 | 17 |
 | Total shipped gzip | 150 kB | 149.2 kB |
 
@@ -523,6 +523,10 @@ then publishes two things: the project site from `site/` at the root, and the
 production build at `/app/`. The workflow runs on every push to `main` and can be
 started by hand.
 
+The build sets Vite `base` to `'./'`, so the same `dist/` works at a domain root
+and under a subpath such as `/keyflow/app/`; there is no client router, so no
+other path depends on the document's directory.
+
 **Any static host.** Copy `dist/` to the host, then apply `public/_headers` (or
 the host's equivalent). Check the result with `curl -I` on `/`, `/index.html` and
 one hashed asset; confirm `no-cache` on the shell, `immutable` on assets, and no
@@ -609,7 +613,7 @@ indentation, and Tab skips indentation in any lesson.
 **Does it work on a phone?** You can read it on a phone, and a paired hardware
 keyboard works once the code surface is focused. There is no touch typing path.
 
-**How big is it?** About 149 kB gzip for everything: 92.3 kB of initial
+**How big is it?** About 149 kB gzip for everything: 92.4 kB of initial
 JavaScript, 9.4 kB of initial CSS, 0.8 kB of HTML, and the rest in lazy chunks,
 including the Spanish and German dictionaries. The guard test fails the build if a
 limit is crossed.

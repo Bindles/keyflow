@@ -505,7 +505,7 @@ async function main(): Promise<void> {
   // two different bundles by accident.
   const indexHtml = readFileSync(join(dist, 'index.html'), 'utf8')
   const entryFile = indexHtml.match(/src="([^"]+\.js)"/)?.[1] ?? ''
-  const entryPath = entryFile ? join(dist, entryFile.replace(/^\//, '')) : ''
+  const entryPath = entryFile ? join(dist, entryFile.replace(/^\.?\//, '')) : ''
   const buildIdentity = {
     indexHtmlSha256: createHash('sha256').update(indexHtml).digest('hex').slice(0, 12),
     entry: entryFile || 'unknown',

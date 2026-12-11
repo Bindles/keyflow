@@ -364,10 +364,21 @@ if (!existsSync(join(dist, '_headers'))) {
 
 const distHtml = readFileSync(join(dist, 'index.html'), 'utf8')
 const refs = [...distHtml.matchAll(/(?:src|href)="([^"]+)"/g)].map((match) => match[1])
-const localRefs = refs.filter((ref) => ref.startsWith('/') && /\.(js|css)$/.test(ref))
-const resolveRef = (ref: string) => join(dist, ...ref.slice(1).split('/'))
+// The build uses base './' so one bundle works at a domain root and under a
+// subpath such as /keyflow/app/. Older builds emitted '/assets/...'; accept both
+// forms, and never let the initial budgets measure nothing in silence.
+const localRefs = refs.filter(
+  (ref) => /^\.?\//.test(ref) && !ref.startsWith('//') && /\.(js|css)$/.test(ref),
+)
+const resolveRef = (ref: string) =>
+  join(dist, ...ref.replace(/^\.\//, '').replace(/^\//, '').split('/'))
 const initialJsFiles = [...new Set(localRefs.filter((ref) => ref.endsWith('.js')).map(resolveRef))]
 const initialCssFiles = [...new Set(localRefs.filter((ref) => ref.endsWith('.css')).map(resolveRef))]
+if (initialJsFiles.length === 0 || initialCssFiles.length === 0) {
+  issues.push(
+    'dist/index.html lists no local initial JS/CSS, so the initial budgets measured nothing',
+  )
+}
 const assetFiles = readdirSync(join(dist, 'assets'))
 const jsFiles = assetFiles.filter((name) => name.endsWith('.js'))
 const cssFiles = assetFiles.filter((name) => name.endsWith('.css'))

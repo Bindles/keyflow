@@ -20,15 +20,15 @@ The guard fails on any violation. It parses real imports with the TypeScript AST
 
 All sizes are gzip bytes, measured with level 9. “Initial” means what `dist/index.html` loads before any interaction.
 
-| Budget | Limit | Current (2026-12-10) |
+| Budget | Limit | Current (2026-12-11) |
 | --- | ---: | ---: |
-| Initial JS | 93 kB | 92.3 kB |
+| Initial JS | 93 kB | 92.4 kB |
 | Initial CSS | 10 kB | 9.4 kB |
 | Initial HTML | 3 kB | 0.8 kB |
-| Initial total | 103 kB | 101.7 kB |
+| Initial total | 103 kB | 101.8 kB |
 | Total JS, all lazy chunks | 135 kB | 134.1 kB |
 | Total CSS, all chunks | 14 kB | 13.9 kB |
-| Largest single JS chunk | 93 kB | 92.3 kB |
+| Largest single JS chunk | 93 kB | 92.4 kB |
 | JS/CSS assets | 18 | 17 |
 | Total shipped gzip, all dist files | 150 kB | 149.2 kB |
 
@@ -43,6 +43,8 @@ A key cleanup later that day removed five redundant lesson-surface keys and brou
 `bun run check` now also fails when two keys in one language hold the same text, compared without case or extra spacing, so a lower-case twin of a button cannot ship. Merging the look-alikes it found took the dictionaries to **164 keys**; the numbers held at 92.3 / 101.7 / 133.9 / 149.0 kB.
 
 Translating the last shell strings later that day (the top-bar tooltips, the lazy-view loading label, the Type view restart hint and the Type result's Next test label) added five keys and 0.2 kB of all-JS and shipped: **169 keys**, all JS 133.9 → **134.1 kB**, shipped 149.0 → **149.2 kB**, initial JS unchanged at 92.3 kB. No limit moved.
+
+Publishing the project on 2026-12-11 needed one build change: Vite `base` is now `'./'`, so the same `dist/` runs at a domain root and under a subpath such as `/keyflow/app/` on GitHub Pages. The refs in `dist/index.html` are therefore `./assets/…`, and the guard's initial-payload reader now resolves that form as well as the old `/assets/…` one — it also fails when it finds no local initial JS/CSS at all, so the initial budgets can never again measure zero in silence. Chunk hashing moved 0.1 kB: initial JS 92.3 → **92.4 kB**, initial total 101.7 → **101.8 kB**, largest chunk 92.3 → **92.4 kB**. Limits did not move.
 
 K-16 (accessibility) is byte-neutral overall: every accessible-name addition was paid for by removing duplicate `title` attributes and shortening a chart label. That left the all-JS total **26 B** under its 125 kB limit, which would have failed the next change, so the limit was raised deliberately to **126 kB** on 2026-12-07.
 
