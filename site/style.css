@@ -177,6 +177,13 @@ kbd {
   color: var(--ink);
 }
 
+/* Keep the primary button's dark label: `.head-nav a` would otherwise win on
+   specificity and paint light text on the lime pill. */
+.head-nav a.btn-primary,
+.head-nav a.btn-primary:hover {
+  color: #0b0d05;
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
