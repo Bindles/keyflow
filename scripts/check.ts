@@ -1,3 +1,4 @@
+import { join } from 'node:path'
 import { LESSONS, TRACKS, trackLessons } from '../src/data/course'
 import { createMusicEngine, musicBarCount } from '../src/fun/audio'
 import { judgeKeyInput, type RhythmStats } from '../src/fun/rhythm'
@@ -30,6 +31,7 @@ import {
 } from '../src/lib/storage'
 import { backspace, canSkipIndent, createSession, typeChar } from '../src/lib/typing'
 import type { TestResult } from '../src/lib/types'
+import { checkSiteLinks } from './site-links'
 
 const issues: string[] = []
 const parseStore = (raw: string | null) => parseDocument(raw).store
@@ -878,6 +880,13 @@ if (getLocale() !== 'en' && getLocale() !== 'es' && getLocale() !== 'de') {
   issues.push('getLocale must return a supported locale')
 }
 
+// The project site is published from site/, so a dead link or a missing anchor
+// there is a release bug. Images are copied from docs/images by the Pages
+// workflow, which is why that folder is the fallback for `images/*`.
+const siteRoot = join(import.meta.dir, '..', 'site')
+const siteLinks = checkSiteLinks(siteRoot, join(import.meta.dir, '..', 'docs', 'images'))
+issues.push(...siteLinks.issues)
+
 if (issues.length > 0) {
   console.error(issues.join('\n'))
   throw new Error(`${issues.length} Keyflow checks failed`)
@@ -886,5 +895,5 @@ if (issues.length > 0) {
 console.log(
   `ok: ${LESSONS.length} lessons, ${chars} characters, ${TRACKS.length} tracks, targets to ${Math.max(
     ...LESSONS.map((entry) => entry.targetWpm),
-  )} wpm`,
+  )} wpm; ${siteLinks.links} local site links in ${siteLinks.files} pages`,
 )

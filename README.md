@@ -397,7 +397,11 @@ public/_headers           security and cache policy for a static host
   read-only gate;
 - backup envelope round trip and every rejection rule;
 - shared result metrics and timeline shaping;
-- locale completeness, placeholders, duplicate text, fallback and interpolation.
+- locale completeness, placeholders, duplicate text, fallback and interpolation;
+- every local `href` and `src` in `site/`: each file must exist and each
+  `#anchor` must belong to its target page. Published `images/*` links resolve to
+  `docs/images/`, which the Pages workflow copies into the site. Remote URLs are
+  not fetched, so the gate never needs the network.
 
 **`bun run build`** runs `tsc --noEmit` and the production build. TypeScript is
 strict, with `noUnusedLocals`, `noUnusedParameters`, `noFallthroughCasesInSwitch`

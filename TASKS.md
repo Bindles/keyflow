@@ -3,7 +3,9 @@
 Last updated: **2026-12-11**
 Current focus: **K-09 — Verify edge headers (blocked: GitHub Pages cannot set them)**
 Next up: **nothing unblocked; see the release gate**
-Last checkpoint: **2026-12-11 — K-31 added “Floor Static”, a fourth original Rhythm Run chart at 138 bpm in a dance-punk style (140 notes, 61 s, two jumps); check, build and guard pass at **92.4 / 9.4 / 0.8 / 101.8 / 134.3 / 13.9 / 149.4 kB** with no limit moved, and a browser smoke read “4 original songs”, played 23 perfect notes with 0 misses and 0 strays, with no audio or page error.**
+Last checkpoint: **2026-12-11 — K-32 moved the site link check into `bun run check`: every `href`/`src` under `site/` must resolve, every `#anchor` must exist on its target page, and published `images/*` resolve to `docs/images/`; a broken file and a bad anchor were each proven to fail the gate, and the clean site passes at 41 local links in 4 pages.**
+
+Previous checkpoint: **2026-12-11 — K-31 added “Floor Static”, a fourth original Rhythm Run chart at 138 bpm in a dance-punk style (140 notes, 61 s, two jumps); check, build and guard pass at **92.4 / 9.4 / 0.8 / 101.8 / 134.3 / 13.9 / 149.4 kB** with no limit moved, and a browser smoke read “4 original songs”, played 23 perfect notes with 0 misses and 0 strays, with no audio or page error.**
 
 Previous checkpoint: **2026-12-11 — K-30 added six real screenshots (course home, lesson intro, typing with the finger guide, result, Progress, Rhythm Run) to `docs/images/`, embedded them in the README and on the site, and added `bun run screenshots` to regenerate them from a seeded demo store; the site deploy now copies them to `/images/`. No shipped byte or budget changed; `bun run verify` stays green at 92.4 / 9.4 / 0.8 / 101.8 / 134.1 / 13.9 / 149.2 kB.**
 
@@ -70,6 +72,12 @@ Nothing is unblocked. The remaining release work is the gate below plus K-09.
 - [ ] Every interface language carries every key with matching `{placeholders}`, no two keys in one language hold the same text (`bun run check`), and the picker sets `html lang` and stores the preference (`bun run acceptance`, step 7).
 
 ## Done
+
+- [x] **K-32 — Check the site's local links in the gate** — 2026-12-11
+  - **Why:** the published site was checked once with a throwaway script (K-29 found 0 problems in 32 links), and that evidence dies with the script. A renamed page, a moved section or a deleted image could ship broken. The link check belongs in `bun run check`, where every build already runs it.
+  - **Built:** `scripts/site-links.ts` walks every HTML file under `site/`, reads each `href` and `src`, and fails on a target that does not exist or an `#anchor` that no `id` (or `<a name>`) owns on the target page. Absolute URLs, `mailto:`, `tel:`, `data:` and protocol-relative URLs are skipped, so the check never touches the network. A path ending in `/` resolves to `<dir>/index.html`, as on GitHub Pages, and `images/*` resolves to `docs/images/`, because the deploy copies those files into the published tree. `scripts/check.ts` calls it and adds any issue to the single failure list, so the message names the page and the bad value. The summary line now ends with the link count: “41 local site links in 4 pages”.
+  - **Verified:** `bun run check` passes on the real site at 41 links in 4 pages (remote links excluded, same-page anchors now counted). The negative paths were tested and reverted: pointing one hero link at `blog/why-i-built-keyflow.htmlx` failed with three “points at a missing file” issues, and changing a nav link to `#numbers-nope` failed with one “points at a missing anchor in index.html” issue; `git checkout` restored the file and the check went green again. `bun run verify` passes with the new step in place, and the app's bytes are untouched (no `src/` change).
+  - **Limits:** only `site/` is covered; README and `docs/` Markdown links are not checked, and remote URLs are never fetched, so a dead external page still passes. Anchors are matched by literal `id`/`name`, not by browser scrolling behaviour.
 
 - [x] **K-31 — Add a dance-punk chart to Rhythm Run** — 2026-12-11
   - **Why:** the Fun section had three charts and the ask was for a fourth in the style of a well-known dance-punk single. That recording, its melody and its lyrics are copyrighted, so they cannot ship: every Keyflow track is synthesised in the browser with no recording or lyric. The request is met with an original chart that has the same energy and tempo.

@@ -10,7 +10,7 @@ Keyflow is a local-only typing course. The stack is **React 19 + Vite + TypeScri
 
 `bun run verify` is the definition of done. It runs:
 
-1. `bun run check` — lesson data, finger map, drills, combo, dates, grading, level math, rhythm scheduling/pause-resume and two-key lane input.
+1. `bun run check` — lesson data, finger map, drills, combo, dates, grading, level math, rhythm scheduling/pause-resume and two-key lane input, plus the project site's local links and anchors.
 2. `tsc --noEmit` + `vite build`.
 3. `bun scripts/guard.ts` — dependency allowlist, source bans, security headers, and gzip budgets.
 
