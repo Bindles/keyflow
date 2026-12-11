@@ -5,9 +5,11 @@
  * that does not exist or an `#anchor` that no element on the target page owns.
  * Remote URLs are not fetched: the gate must not need the network.
  *
- * Two rules match how GitHub Pages publishes the site: a path ending in `/`
+ * Two rules match how the release publishes the site: a path ending in `/`
  * means `<dir>/index.html`, and `site/images/*` is copied from `docs/images/`
- * by `.github/workflows/pages.yml`, so that is where those files must exist.
+ * by the release build, so that is where those files must exist. A link into
+ * `app/` is skipped: that tree is the built application, which is assembled
+ * from `dist/` and cannot exist inside `site/`.
  *
  * Not shipped; not in tsconfig's include set.
  */
@@ -78,6 +80,7 @@ export function checkSiteLinks(siteDir: string, imageSourceDir: string): SiteLin
       if (!existsSync(target)) {
         // The deploy copies docs/images into the published site tree.
         const withinSite = relative(siteDir, target)
+        if (withinSite.split(sep)[0] === 'app') continue
         const copied =
           !withinSite.startsWith('..') &&
           withinSite.startsWith(publishedImages + sep) &&

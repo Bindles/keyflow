@@ -1,0 +1,10 @@
+{
+  "id": "6f1b2f0c-8f0a-4b1e-9c3d-2a7e5d4c1b90",
+  "name": "Keyflow",
+  "preview": "https://keyflow-qc9rul-preview.freebuff.site",
+  "production": "https://keyflow-qc9rul.freebuff.site",
+  "entrypoint": "deploy/worker.js",
+  "assets": "_sites",
+  "build": "bun run verify && bun run sites",
+  "notes": "Static release tree. The Worker only resolves clean URLs (/blog/ -> /blog/index.html, /blog/slug -> /blog/slug.html, /app/* -> /app/index.html) and otherwise passes through to the assets binding. No server code, no database, no sessions: all progress stays in the browser."
+}

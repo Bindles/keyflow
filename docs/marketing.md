@@ -1,8 +1,8 @@
 # Keyflow launch kit
 
 Working copy for the public launch of Keyflow at github.com/bindles, with the
-project site at bindles.github.io/keyflow and the app at
-bindles.github.io/keyflow/app. Every claim here is limited to what the repository
+project site and app at keyflow-qc9rul.freebuff.site (mirrored on GitHub Pages).
+Every claim here is limited to what the repository
 can show: measured byte sizes, measured test results, and the recorded acceptance
 pass. Nothing in this file promises a speed outcome or field performance.
 
@@ -25,8 +25,9 @@ Copy-paste facts. Every number below is in the repository or on the live site.
 | --- | --- |
 | Name | Keyflow |
 | One line | A local-only typing course that fits in 149 kB. |
-| Site | https://bindles.github.io/keyflow/ |
-| App | https://bindles.github.io/keyflow/app/ |
+| Site | https://keyflow-qc9rul.freebuff.site/ |
+| App | https://keyflow-qc9rul.freebuff.site/app/ |
+| Mirror | https://bindles.github.io/keyflow/ |
 | Source | https://github.com/bindles/keyflow |
 | Maker | bindles on GitHub |
 | Price | Free to use, no account |
@@ -50,7 +51,7 @@ Pick one per placement; do not stack them.
 - A typing course that lives in your browser and stays there.
 - Your hands, your progress, your machine.
 - Small app. Real course. Private by default.
-- 45 lessons, three tracks, zero network calls.
+- 45 lessons, three tracks, zero network calls from the app.
 
 ## Short description (50 words)
 
@@ -75,7 +76,7 @@ Progress is local and inspectable: a speed trend, a key map, a run log, stars an
 XP, and a small model that turns current speed into hours a year. You can export a
 backup, import it in another browser, or erase everything in two steps.
 
-No account, no network calls, no tracking. The whole app ships in about 149 kB.
+No account, no sync. The app makes no network call of its own. The whole app ships in about 149 kB.
 
 ## Product Hunt style blurb
 
@@ -190,10 +191,10 @@ Ordered, and tied to the real gate. Do not tick a box that was not observed.
 - [ ] No secrets, keys, or local paths in the tree; `.gitignore` covers
       `node_modules`, `dist`, and `.env` files.
 
-**Deployment, when a host is chosen (K-09)**
+**Deployment (K-09)**
 
-- [ ] Serve the static `dist` directory; no server code, no rewrites beyond the
-      single-page fallback if the host needs one.
+- [x] Serve the static release tree (site, images, `app/`); no server code, one
+      fallback for an unknown path under `/app/`. Done on Sites (K-34).
 - [ ] `curl -I` on `/`, `/index.html`, and one hashed asset.
 - [ ] Confirm CSP with `script-src 'self'`, plus COOP, CORP, `nosniff`,
       permissions, referrer, frame denial, and HSTS at the edge.
@@ -326,7 +327,7 @@ so that is what ships in three languages.
 
 **How was it made?**
 
-The [making-of post](https://bindles.github.io/keyflow/blog/making-keyflow.html)
+The [making-of post](https://keyflow-qc9rul.freebuff.site/blog/making-keyflow.html)
 and [`TASKS.md`](https://github.com/bindles/keyflow/blob/main/TASKS.md) have the
 order of work, the rejected options and the dated evidence.
 

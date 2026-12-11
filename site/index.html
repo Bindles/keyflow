@@ -8,13 +8,13 @@
     <title>Keyflow — a local-only typing course</title>
     <meta
       name="description"
-      content="Keyflow is a typing course that runs entirely in your browser: 45 lessons, three tracks, a live finger guide, weak-key review and a private record of every run. No account, no network calls."
+      content="Keyflow is a typing course that runs entirely in your browser: 45 lessons, three tracks, a live finger guide, weak-key review and a private record of every run. No account, no sync."
     />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Keyflow — a local-only typing course" />
     <meta
       property="og:description"
-      content="45 lessons, three tracks, a live finger guide and a private record of every run. About 149 kB gzip. No account, no network calls."
+      content="45 lessons, three tracks, a live finger guide and a private record of every run. About 149 kB gzip. No account, no sync."
     />
     <meta name="twitter:card" content="summary" />
     <link
@@ -47,7 +47,7 @@
           <a href="blog/" class="hide-sm">Blog</a>
           <a
             class="btn btn-primary"
-            href="https://bindles.github.io/keyflow/app/"
+            href="app/"
             >Open Keyflow</a>
         </nav>
       </div>
@@ -56,7 +56,7 @@
     <main>
       <section class="hero">
         <div class="wrap">
-          <span class="eyebrow">Local only · no account · no network calls</span>
+          <span class="eyebrow">Local only · no account · no sync</span>
           <h1>Learn to type, <em>for real</em>.</h1>
           <p class="lede">
             Keyflow is a typing course that runs entirely in your browser. Take a
@@ -65,7 +65,7 @@
             Progress stays on your machine.
           </p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="https://bindles.github.io/keyflow/app/"
+            <a class="btn btn-primary" href="app/"
               >Open Keyflow</a>
             <a class="btn btn-ghost" href="blog/why-i-built-keyflow.html"
               >Read how it was made</a>
@@ -79,7 +79,7 @@
             <div class="stat"><b>45</b><span>lessons, three tracks</span></div>
             <div class="stat"><b>8,274</b><span>characters of practice text</span></div>
             <div class="stat"><b>149.2 kB</b><span>everything, gzip</span></div>
-            <div class="stat"><b>0</b><span>network requests after load</span></div>
+            <div class="stat"><b>0</b><span>requests from the app after load</span></div>
             <div class="stat"><b>3</b><span>interface languages</span></div>
           </div>
         </div>
@@ -366,8 +366,10 @@
               <h3>What it does not do</h3>
               <ul>
                 <li>No account, no sync, no cloud.</li>
-                <li>No analytics, no fonts, no CDN, no tracking pixel.</li>
-                <li>No network call after the assets load.</li>
+                <li>No analytics, no fonts, no CDN, no tracking pixel from Keyflow.</li>
+                <li>The app makes no network call after the assets load. The host
+                  that serves this page adds one anonymous page-view beacon of
+                  its own; it never sees your typing or your progress.</li>
                 <li>No promise that clearing site data will spare your progress.</li>
               </ul>
             </div>
@@ -502,7 +504,7 @@
         <div class="foot-links">
           <a href="https://github.com/bindles/keyflow">Source</a>
           <a href="https://github.com/bindles/keyflow#readme">README</a>
-          <a href="https://bindles.github.io/keyflow/app/">Open the app</a>
+          <a href="app/">Open the app</a>
           <a href="blog/">Blog</a>
         </div>
       </div>

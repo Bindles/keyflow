@@ -1,14 +1,16 @@
 # Keyflow
 
 A local-only typing course with a live finger guide, adaptive review, three
-tracks and a private record of every run. No account, no sync, no network calls.
+tracks and a private record of every run. No account, no sync, and no network
+call from the app.
 
 Keyflow runs in the browser, stores everything in the browser, and ships about
 **149 kB gzip in total**. It is a small product built with a large amount of
 discipline about what it refuses to add.
 
-- **App:** https://bindles.github.io/keyflow/app/
-- **Site and blog:** https://bindles.github.io/keyflow/
+- **App:** https://keyflow-qc9rul.freebuff.site/app/
+- **Site and blog:** https://keyflow-qc9rul.freebuff.site/
+- **Mirror:** https://bindles.github.io/keyflow/ (the same two trees on GitHub Pages)
 - **Build log:** [docs/blog/building-keyflow.md](docs/blog/building-keyflow.md)
 
 ---
@@ -143,9 +145,11 @@ done, and `bun run acceptance` is the release path.
   legacy `modulepreload` polyfill.
 - **A physical keyboard** to use the course. Phones and tablets get an honest
   note instead of a pretend touch experience.
-- **No environment variables** are needed to run, build or test the app. One
-  optional variable, `KF_PLAYWRIGHT`, points the acceptance run at a Playwright
-  install so Firefox and WebKit can be tested without adding a dependency.
+- **No environment variables** are needed to run, build or test the app. Two are
+  optional: `KF_PLAYWRIGHT` points the acceptance run at a Playwright install so
+  Firefox and WebKit can be tested without adding a dependency, and
+  `SPLAIN_API_KEY` is the key for the one-off `bun run splain` check. See
+  `.env.example`.
 
 ## Scripts
 
@@ -160,6 +164,8 @@ done, and `bun run acceptance` is the release path.
 | `bun run acceptance` | Eight-step release path in a real browser | no |
 | `bun run perf` | Local perceived-speed baseline in headless Chromium | no |
 | `bun run screenshots` | Six documentation PNGs in `docs/images/`, from a seeded demo store | no |
+| `bun run sites` | Assembles the Sites release tree in `_sites/`, site plus built app | no |
+| `bun run splain` | One Splain test call: a narrated video from a synthetic code example | no |
 
 The scripts in `scripts/` are outside the TypeScript `include` set and never
 reach `dist/`. They are not published.
@@ -432,6 +438,10 @@ Where to change what:
 | `scripts/guard.ts` | The gate's last line: bytes, bans, headers, dependency allowlist |
 | `scripts/acceptance.ts` | The eight-step release path in a real browser |
 | `scripts/screenshots.ts` | The six documentation PNGs, from a seeded demo store |
+| `scripts/sites.ts` | Builds `_sites/`: the site, `docs/images/` and `dist/` side by side, plus the deploy manifest |
+| `deploy/worker.js` | The Sites entry point: passes requests to the assets binding, one fallback for `/app/` |
+| `deploy/site.json` | The site id, both URLs and the build line, for the record |
+| `scripts/splain.ts` | One Splain API test call from a synthetic code example; reads `SPLAIN_API_KEY` |
 | `scripts/perf.ts`, `scripts/perf/` | The speed harness: build identity, CDP browser, gzip server |
 | `site/` | Landing page, blog index and three posts; plain HTML and CSS. The deploy copies `docs/images/*.png` into `images/` |
 | `docs/images/` | The six screenshots, used by the README and the site |
@@ -688,15 +698,27 @@ The build sets Vite `base` to `'./'`, so the same `dist/` works at a domain root
 and under a subpath such as `/keyflow/app/`; there is no client router, so no
 other path depends on the document's directory.
 
-**Any static host.** Copy `dist/` to the host, then apply `public/_headers` (or
-the host's equivalent). Check the result with `curl -I` on `/`, `/index.html` and
-one hashed asset; confirm `no-cache` on the shell, `immutable` on assets, and no
-source maps. Then run the acceptance path against the deployed origin, not
-localhost.
+**Sites (the main release).** `bun run verify && bun run sites` builds `_sites/`:
+the project site at the root, the images, and the production build under `app/`.
+`deploy/worker.js` is the entry point. It does not rewrite clean URLs, because
+the assets layer already serves `/blog/` and `/blog/making-keyflow`; a rewrite
+loops. It answers a 404 under `/app/` with the app shell, and passes everything
+else through. `deploy/site.json` records the site id and both URLs. Deploy the
+`_sites/manifest.json` to the preview environment first, then to production.
 
-**Known gap (K-09).** The headers have never been verified at a real edge, because
-GitHub Pages does not let you set response headers. Choose a host that does, set
-the same policy there, and record the `curl -I` output before claiming it.
+**Any static host.** Copy `dist/` and `site/` to the host, then apply
+`public/_headers` (or the host's equivalent). Check the result with `curl -I` on
+`/`, `/index.html` and one hashed asset; confirm `no-cache` on the shell,
+`immutable` on assets, and no source maps. Then run the acceptance path against
+the deployed origin, not localhost.
+
+**Header status (K-09).** GitHub Pages cannot set response headers. On Sites,
+`curl -I` shows `Cache-Control: public, max-age=0, must-revalidate` on every
+file, including hashed assets, and no CSP, COOP, CORP, `nosniff`, permissions,
+referrer or HSTS header. The policy in `public/_headers` is therefore still not
+live anywhere. The app needs no network and no inline script, so its own CSP
+requirement is `'self'`, but that is a statement about the app, not a header the
+host sends.
 
 ## The project site and the blog
 
@@ -722,6 +744,10 @@ published tree. Launch copy, FAQ and the "what not to claim" list are in
 - **Local data only.** Clearing browser storage, or a browser that evicts it,
   loses progress unless you exported a backup. Import and reset exist for this.
 - **No sync, no accounts.** A deliberate product choice, not a missing feature.
+- **The host counts page views.** The app makes no network request after its
+  assets load, but the hosting edge adds an anonymous Cloudflare page-view
+  beacon to the HTML it serves. It sees a page load, not your typing, and
+  Keyflow ships no analytics of its own. A local copy served by you has none.
 - **No offline install.** There is no service worker. A loaded page keeps
   working, but a reload needs the server.
 - **No committed browser regression.** The acceptance script is manual. It is not
@@ -729,8 +755,10 @@ published tree. Launch copy, FAQ and the "what not to claim" list are in
   `verify`, so the gate blocks a broken publish.
 - **Safari is unverified.** WebKit engine runs are evidence about the engine, not
   about Safari's storage and privacy behaviour.
-- **Headers are unverified at a real edge.** GitHub Pages cannot set them; see
-  [Deployment](#deployment).
+- **The header policy is not live.** GitHub Pages cannot set response headers,
+  and Sites sends only a generic `Cache-Control`. The CSP, COOP, CORP and HSTS
+  lines in `public/_headers` describe the app's needs; no host has sent them
+  yet. See [Deployment](#deployment).
 - **Only the interface is translated.** Lesson texts, practice snippets, game copy
   and the method section are English in all three languages.
 - **Spanish and German are the author's own writing.** No native review, so a
