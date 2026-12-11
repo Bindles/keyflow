@@ -94,6 +94,28 @@ export const SONGS: Song[] = [
     repeats: 4,
     roots: [40, 43, 45, 38],
   },
+  {
+    id: 'floor-static',
+    title: 'Floor Static',
+    subtitle: 'Original synth chart · dance-punk pulse',
+    blurb:
+      'Eighth-note runs, a bright lead and two jumps. Dance-punk tempo; the crowd is the metronome.',
+    bpm: 138,
+    difficulty: 'Hard',
+    accent: '#fdba74',
+    bars: [
+      '0.1.2.3.',
+      '3.2.1.0.',
+      '0.1.2.3.',
+      '1.0.A.3.',
+      '2.3.1.0.',
+      '0.2.1.3.',
+      '3.B.0.C.',
+      '0.3.2.1.',
+    ],
+    repeats: 4,
+    roots: [45, 41, 43, 38],
+  },
 ]
 
 export interface Note {

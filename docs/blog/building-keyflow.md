@@ -99,7 +99,7 @@ scrolls inside its own card against a fixed board, and the caps grew to 19 px.
 **Silence at the end of every song.** The rhythm synth scheduled
 `bars × repeats` bars, but the chart starts after an eight-beat intro. The last
 few seconds of every track played over silence. The scheduler length is now
-derived from the real chart end, and the check asserts for all three songs that
+derived from the real chart end, and the check asserts for every song that
 the music ends after the final note. On the fixed build, the final-note window
 measured a non-zero output (RMS 0.0051 average, 0.0073 peak) and the audio
 context closed 120 ms after the chart ended, so the last bar is not clipped.
