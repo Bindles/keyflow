@@ -15,6 +15,7 @@ discipline about what it refuses to add.
 
 ## Table of contents
 
+- [Screenshots](#screenshots)
 - [What it is](#what-it-is)
 - [Quick start](#quick-start)
 - [Requirements](#requirements)
@@ -42,6 +43,41 @@ discipline about what it refuses to add.
 - [Contributing](#contributing)
 - [Licence](#licence)
 - [Credits](#credits)
+
+## Screenshots
+
+Six screens of the production build at 1440×900. They use a local demo store, so
+no real person's progress is in them, and `bun run screenshots` rebuilds all six
+after `bun run build`.
+
+**The course home.** Level, streak, daily goal, the plan line, the review cards
+and the lesson path. “Start here” opens the next lesson.
+
+![The course home: level, streak, daily goal, the plan line and the lesson path](docs/images/course-home.png)
+
+**A lesson intro.** Focus keys, the three-star target, the record for that
+lesson, one tip, and the finger guide already lit for the first key.
+
+![A lesson intro with focus keys, the target, the record and the finger guide](docs/images/lesson-intro.png)
+
+**Mid-run.** Live speed and accuracy, the text typed so far, the next key lit on
+the board, and the finger that owns it.
+
+![The typing screen: live stats, the lesson text and the finger guide on the next key](docs/images/typing-guide.png)
+
+**A result.** Stars, XP, six metrics and the speed timeline for that run.
+
+![The result screen: stars, XP, six metrics and a speed timeline](docs/images/result.png)
+
+**Progress.** Best speed, the last-ten average, the trend, the language split,
+weak keys and the run log.
+
+![The Progress view: KPIs, speed trend, language donut, weak keys and run log](docs/images/progress.png)
+
+**Rhythm Run.** Four lanes tied to D, F, J and K, a synthesised chart, and every
+note judged by timing and by finger.
+
+![Rhythm Run: falling arrows on four lanes, a perfect judgment and live stats](docs/images/rhythm-run.png)
 
 ## What it is
 
@@ -119,6 +155,7 @@ done, and `bun run acceptance` is the release path.
 | `bun run verify` | `check` → `build` → `guard`; the gate | no |
 | `bun run acceptance` | Eight-step release path in a real browser | no |
 | `bun run perf` | Local perceived-speed baseline in headless Chromium | no |
+| `bun run screenshots` | Six documentation PNGs in `docs/images/`, from a seeded demo store | no |
 
 The scripts in `scripts/` are outside the TypeScript `include` set and never
 reach `dist/`. They are not published.

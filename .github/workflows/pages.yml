@@ -35,9 +35,10 @@ jobs:
 
       - name: Assemble site
         run: |
-          mkdir -p _site/app
+          mkdir -p _site/app _site/images
           cp -r site/. _site/
           cp -r dist/. _site/app/
+          cp docs/images/*.png _site/images/
 
       - uses: actions/configure-pages@v5
 

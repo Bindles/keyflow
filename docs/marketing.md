@@ -159,7 +159,8 @@ Ordered, and tied to the real gate. Do not tick a box that was not observed.
       Playwright install pointed to by `KF_PLAYWRIGHT`.
 - [ ] README matches the shipped build: lesson count, character count, byte
       table, and the evidence date.
-- [ ] Screenshots exist in `docs/images/` and are embedded in the README.
+- [x] Screenshots exist in `docs/images/` and are embedded in the README and on
+      the site (`bun run screenshots`).
 - [ ] A licence is chosen and a `LICENSE` file is added, or the README keeps
       saying the licence is not chosen.
 - [ ] No secrets, keys, or local paths in the tree; `.gitignore` covers
@@ -259,10 +260,12 @@ the build if a limit is crossed.
 - No "open source" until a licence file exists.
 - No invented users, testimonials, or quotes. There are none in the repo.
 
-## Assets still needed
+## Assets
 
-- Screenshots: course dashboard, lesson intro, typing surface with the finger
-  guide, result screen, progress page, rhythm game. Light and dark are not
-  separate themes; the app is dark.
-- A social card image, once a host and a canonical URL exist.
+- Screenshots: six PNGs in `docs/images/` — course home, lesson intro, typing
+  surface with the finger guide, result screen, Progress and Rhythm Run — each
+  captured at 1440×900 from the production build with a local demo store. The
+  site copies them to `images/` at deploy; light and dark are not separate
+  themes, the app is dark.
+- Still needed: a social card image, once a host and a canonical URL exist.
 - A short screen recording of one lesson, under 30 seconds, no audio.

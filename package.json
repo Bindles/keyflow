@@ -11,6 +11,7 @@
     "verify": "bun run check && bun run build && bun run guard",
     "perf": "bun scripts/perf.ts",
     "acceptance": "bun scripts/acceptance.ts",
+    "screenshots": "bun scripts/screenshots.ts",
     "preview": "vite preview"
   },
   "dependencies": {
