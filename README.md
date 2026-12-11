@@ -342,12 +342,14 @@ src/
                           formatting, impact, i18n, useLocale, types
   locales/                es, de
 scripts/
-  check.ts                data, logic, storage, rhythm, locale assertions
+  check.ts                data, logic, storage, rhythm, locale, site links
+  site-links.ts           local file and anchor check for site/
   guard.ts                dependencies, banned patterns, headers, budgets
   acceptance.ts           eight-step browser release path
   perf.ts, perf/          perceived-speed harness (CDP transport, gzip server)
+  screenshots.ts          the six docs/images PNGs, from a demo store
 site/                     static project site and blog (GitHub Pages)
-docs/                     marketing copy, blog sources
+docs/                     launch kit, blog sources and the screenshots
 public/_headers           security and cache policy for a static host
 ```
 
@@ -425,8 +427,16 @@ Where to change what:
 | `src/lib/progress.ts` | Grading (`gradeLesson`), levels, streaks, trends and the key map |
 | `src/fun/rhythm.ts` | Chart clock and scheduler, independent of Web Audio |
 | `src/fun/audio.ts` | The synth, built on a small fake-able context |
+| `scripts/check.ts` | The gate's first step: course data, logic, storage, rhythm, locale and site links |
+| `scripts/site-links.ts` | Local file and `#anchor` check for `site/`, called by `check.ts` |
 | `scripts/guard.ts` | The gate's last line: bytes, bans, headers, dependency allowlist |
-| `site/` | Landing page, blog index and three posts; plain HTML and CSS |
+| `scripts/acceptance.ts` | The eight-step release path in a real browser |
+| `scripts/screenshots.ts` | The six documentation PNGs, from a seeded demo store |
+| `scripts/perf.ts`, `scripts/perf/` | The speed harness: build identity, CDP browser, gzip server |
+| `site/` | Landing page, blog index and three posts; plain HTML and CSS. The deploy copies `docs/images/*.png` into `images/` |
+| `docs/images/` | The six screenshots, used by the README and the site |
+| `docs/blog/building-keyflow.md` | Markdown draft of the build log; the HTML post is the published version |
+| `docs/marketing.md` | Launch kit: positioning, fact sheet, copy, FAQ and checklist |
 | `.github/workflows/pages.yml` | Builds, verifies and publishes the site and the app |
 
 ## Project history
@@ -479,10 +489,10 @@ of taste.
 | --- | --- |
 | A client router | One route needs no router. `navigate()` is a switch that also resets scroll and moves focus, in fewer bytes than the router alone. |
 | A state library | The store is one object in one module with `useSyncExternalStore`. A second state owner would only blur who writes. |
-| A CSS framework or utility bundle | It would add kilobytes of unused classes to reach the same layout the 9.4 kB hand-written CSS already has. |
+| A CSS framework or utility bundle | It would add kilobytes of unused classes to reach the same layout the hand-written CSS already has: 9.4 kB initial, 13.9 kB in total. |
 | A chart library | Three charts, drawn as small SVGs with labels. A library costs more than the charts do. |
 | A date library | `dayKey`, `relative` and a short formatter are all the app needs. |
-| An icon package | Sixteen icons as local components, so no extra request and no unknown licence. |
+| An icon package | The icons are local components, so there is no extra request and no unknown licence. |
 | Web fonts | System fonts render at once, need no network and cost nothing. |
 | Analytics or crash reporting | It would be a network call in a product whose promise is none. The crash card and the console are the reporting. |
 | Accounts, sync or a cloud store | A typing course does not need an identity. A JSON export covers moving between browsers. |
