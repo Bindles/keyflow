@@ -74,7 +74,7 @@
 
           <h2>Four rules</h2>
           <p>
-            <strong>One: local only.</strong> The app keeps two keys in
+            <strong>One: local only.</strong> The app keeps three keys in
             <code>localStorage</code> and makes no network calls at all — no fonts,
             no CDN, no telemetry. A check script scans the source for
             <code>fetch</code>, <code>WebSocket</code>, <code>sendBeacon</code> and
@@ -191,9 +191,10 @@
 
           <h2>What is still open</h2>
           <p>
-            The app has never been served from a real origin with its security
-            headers applied. A static host applies <code>public/_headers</code> or
-            it does not; a local preview server definitely does not. Safari on
+            The app is live on GitHub Pages now, but that host cannot set response
+            headers, so the policy in <code>public/_headers</code> is still
+            unverified at an edge. A static host applies it or it does not; a local
+            preview server definitely does not. Safari on
             macOS and iOS is unverified, and WebKit on Windows is evidence about the
             engine, not about Safari's storage eviction. No screen reader session
             has been recorded. The speed numbers come from one Windows machine, so

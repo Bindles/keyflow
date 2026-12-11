@@ -26,8 +26,11 @@ discipline about what it refuses to add.
 - [Storage, backup and privacy](#storage-backup-and-privacy)
 - [Interface languages](#interface-languages)
 - [Architecture](#architecture)
+- [Reading the code](#reading-the-code)
 - [Repository map](#repository-map)
+- [Project history](#project-history)
 - [Design rules that keep it small](#design-rules-that-keep-it-small)
+- [What was rejected, and why](#what-was-rejected-and-why)
 - [Testing](#testing)
 - [Budgets](#budgets)
 - [Performance](#performance)
@@ -42,6 +45,7 @@ discipline about what it refuses to add.
 - [Troubleshooting](#troubleshooting)
 - [Contributing](#contributing)
 - [Licence](#licence)
+- [Glossary](#glossary)
 - [Credits](#credits)
 
 ## Screenshots
@@ -347,6 +351,65 @@ docs/                     marketing copy, blog sources
 public/_headers           security and cache policy for a static host
 ```
 
+## Reading the code
+
+Start with the shell and follow one keystroke. Each file below has one job, and
+the list is in the order the app runs.
+
+1. **`index.html`** — the document: title, description, theme colour, mount
+   point. No framework markup and no inline script.
+2. **`src/main.tsx`** — mounts `App`. Nothing else.
+3. **`src/App.tsx`** — the top bar, the footer, the one navigation owner
+   (`navigate()` warms the next chunk, resets scroll and focuses `main`), the lazy
+   view table, the read-only notice and the language picker.
+4. **`src/views/CourseView.tsx`** — the hero, the plan line, the setup/dashboard
+   branch, and the one place that opens a lesson or the baseline. It composes
+   `CourseDashboard`, `CoursePath` and `MethodSection`.
+5. **`src/lib/storage.ts`** — the only owner of `localStorage`. `parseDocument`
+   validates and migrates, `useStore` subscribes, `recordLessonRun` is one
+   commit.
+6. **`src/lib/useTypingSession.ts`** — the run state machine: expected
+   character, errors, corrections, timing and finish. The pure maths live in
+   `src/lib/typing.ts`.
+7. **`src/components/CodeText.tsx`** — the focusable surface that consumes
+   `keydown` and renders the text in 32-character chunks.
+8. **`src/components/RunSurface.tsx`** — the frame around a run: live stats, the
+   code surface, the guide toggle, the footer hints, the done handoff and
+   `ResultScreen`.
+9. **`src/lib/fingers.ts`** — every character to a finger and a hand; the guide
+   and the drills both read it.
+10. **`src/lib/progress.ts`** — grading, XP, levels, streaks and trends.
+11. **`src/lib/results.ts`** — one run into six metrics and a timeline.
+12. **`src/lib/drill.ts`** — weak keys into practice text.
+13. **`src/fun/songs.ts`** → `rhythm.ts` → `audio.ts` → `scoring.ts` — chart
+    data, the clock and key judge, the synth, and the points. The three games are
+    thin views over those four files.
+14. **`scripts/check.ts`**, **`scripts/guard.ts`**, **`scripts/site-links.ts`**
+    — the gate. `acceptance.ts`, `perf.ts` and `screenshots.ts` drive a real
+    browser.
+
+The path of one character:
+
+```
+keydown -> useTypingSession -> CodeText spans -> live stats (max 5 Hz)
+        -> finish -> results.ts -> ResultScreen
+        -> recordLessonRun -> storage.ts -> Progress view
+```
+
+Where to change what:
+
+| You want to… | Change | The check that covers it |
+| --- | --- | --- |
+| Add or edit a lesson | `src/data/course.ts` | `bun run check`: id, focus keys, finger map, printable ASCII |
+| Change a target or the grading | `course.ts` and `src/lib/progress.ts` | the grading cases in `bun run check` |
+| Change how review picks keys | `src/lib/drill.ts` | the drill cases in `bun run check` |
+| Add a language | `src/locales/` and `LOCALES` in `src/lib/i18n.ts` | locale keys, placeholders, duplicates, fallback |
+| Add a Rhythm Run song | `src/fun/songs.ts` | the per-song chart and synth sweep |
+| Move a byte limit | `scripts/guard.ts` **and** `AGENTS.md`, with a dated reason | the guard itself |
+| Change the stored shape | `src/lib/storage.ts` and `src/lib/backup.ts` | storage and backup cases, plus a version bump |
+| Change site copy | `site/` | the local link and anchor check |
+| Change the release path | `scripts/acceptance.ts` | one real run in a real browser |
+
 ## Repository map
 
 | Path | What lives there |
@@ -363,8 +426,29 @@ public/_headers           security and cache policy for a static host
 | `src/fun/rhythm.ts` | Chart clock and scheduler, independent of Web Audio |
 | `src/fun/audio.ts` | The synth, built on a small fake-able context |
 | `scripts/guard.ts` | The gate's last line: bytes, bans, headers, dependency allowlist |
-| `site/` | Landing page, blog index and two posts; plain HTML and CSS |
+| `site/` | Landing page, blog index and three posts; plain HTML and CSS |
 | `.github/workflows/pages.yml` | Builds, verifies and publishes the site and the app |
+
+## Project history
+
+Six passes, each ending with a green gate and a dated entry. The table is the
+map; [TASKS.md](TASKS.md) is the record, with the measurements, the limits and
+the reason behind every moved limit.
+
+| Date | Pass | What it produced |
+| --- | --- | --- |
+| 2026-12-03 | Floor | Living plan and rulebook, gzip budgets and the guard, course data and grading, one typing surface, one versioned store, the four-step setup with a real baseline, the first games, rhythm engine coverage |
+| 2026-12-04 | Measurement and safety | A repeatable five-run speed baseline over CDP, backup/import/two-step erase, the physical-keyboard contract with an honest note for touch |
+| 2026-12-06 | Screen | 320 to 1440 px layout pass, the `CourseView` split, the legacy module-preload polyfill removed |
+| 2026-12-07 | Gate | Accessibility pass (focus, announcements, honest toggle buttons, contrast), the first full release path, the all-JS limit decision |
+| 2026-12-10 | Engines and languages | The release path in Chromium, Firefox and WebKit; English, Spanish and German interface, including the lesson screens; 169 keys per language |
+| 2026-12-11 | Publish | Public repository and Pages workflow, the site with three posts, six real screenshots, a fourth rhythm chart, the site link check in the gate |
+
+The order was deliberate. Data and storage came before views, because everything
+else reads them. Measurement came before optimisation, so no change could claim a
+speed it had not measured. The release path came before the languages, so the
+translated screens had a test to land in. Publishing came last, when the gate
+could hold the site to the same standard as the app.
 
 ## Design rules that keep it small
 
@@ -383,6 +467,32 @@ public/_headers           security and cache policy for a static host
 - **No remote asset, ever.** The guard fails the build on a remote URL in CSS or
   HTML, and `bun run check` scans the source for `fetch`, `WebSocket`,
   `sendBeacon` and `XMLHttpRequest`.
+
+## What was rejected, and why
+
+Every item below was considered, costed or measured, and then turned down. None
+of them is a bad idea in another product; each one lost here for a reason that is
+written in the repository, so the next person can reopen it with evidence instead
+of taste.
+
+| Option | Why it lost |
+| --- | --- |
+| A client router | One route needs no router. `navigate()` is a switch that also resets scroll and moves focus, in fewer bytes than the router alone. |
+| A state library | The store is one object in one module with `useSyncExternalStore`. A second state owner would only blur who writes. |
+| A CSS framework or utility bundle | It would add kilobytes of unused classes to reach the same layout the 9.4 kB hand-written CSS already has. |
+| A chart library | Three charts, drawn as small SVGs with labels. A library costs more than the charts do. |
+| A date library | `dayKey`, `relative` and a short formatter are all the app needs. |
+| An icon package | Sixteen icons as local components, so no extra request and no unknown licence. |
+| Web fonts | System fonts render at once, need no network and cost nothing. |
+| Analytics or crash reporting | It would be a network call in a product whose promise is none. The crash card and the console are the reporting. |
+| Accounts, sync or a cloud store | A typing course does not need an identity. A JSON export covers moving between browsers. |
+| A service worker and an installable app | Cache invalidation is its own project, and the app works offline once loaded. A reload needs the server, and the app says so. |
+| A separate result chunk | Measured at about 1.2 kB, and a manual chunk is preloaded into the first visit. The shared run chunk is smaller for a new visitor. |
+| Translating the lesson text | 8,274 characters times three is a content project, and every typo would become a translation bug. The interface is translated instead. |
+| A touch typing path | A phone keyboard cannot teach touch typing. The app shows an honest note on coarse pointers and supports a paired hardware keyboard. |
+| An HTML escape hatch | `dangerouslySetInnerHTML` would remove React's escaping from the one product that shows user-shaped text. It is banned by the guard. |
+| Playwright as a dependency | The Chromium release path uses the DevTools protocol and no package. Firefox and WebKit load Playwright from an outside folder only when asked. |
+| A second UI framework for the games | The games use the same React, the same CSS variables and the same store. A second runtime would double the page for a smaller result. |
 
 ## Testing
 
@@ -581,15 +691,19 @@ the same policy there, and record the `curl -I` output before claiming it.
 ## The project site and the blog
 
 `site/` is a small static site, plain HTML and one CSS file, no build step and no
-JavaScript. It links to the app, explains the course, shows the measured numbers,
-and hosts two posts:
+JavaScript. It links to the app, explains the course, shows the measured numbers
+and the screenshots, and hosts three posts:
 
 - [Why I built a typing course that refuses to grow](site/blog/why-i-built-keyflow.html)
 - [Build log: a typing course in 149 kB](site/blog/build-log.html)
+- [The making of Keyflow: 32 tasks, one gate](site/blog/making-keyflow.html)
 
-The same build log also lives in the repository as Markdown at
-[docs/blog/building-keyflow.md](docs/blog/building-keyflow.md). Launch copy, FAQ
-and the "what not to claim" list are in [docs/marketing.md](docs/marketing.md).
+The build log also lives in the repository as Markdown at
+[docs/blog/building-keyflow.md](docs/blog/building-keyflow.md); the HTML pages are
+the published versions. Every local link and `#anchor` in `site/` is checked by
+`bun run check`, and the Pages workflow copies `docs/images/*.png` into the
+published tree. Launch copy, FAQ and the "what not to claim" list are in
+[docs/marketing.md](docs/marketing.md).
 
 ## Limitations
 
@@ -694,6 +808,50 @@ limit is crossed.
 No licence file is present in this repository yet, so the licence is not chosen.
 Until one is added, treat the code as all rights reserved. If you want to use it,
 open an issue and ask.
+
+## Glossary
+
+- **WPM** — words per minute, counted as five characters including spaces. The
+  number shown on a result is the finished run, not a projection.
+- **Raw speed** — WPM before mistakes are counted, so it is always at least the
+  net speed.
+- **Accuracy** — correct characters as a share of all typed characters in the
+  run.
+- **Consistency** — how steady the pace was, from the spread of the timeline.
+  A fast, uneven run scores lower than a steady one.
+- **Combo** — consecutive correct characters.
+- **Stars** — a lesson grade from its own speed and accuracy target: both targets
+  reached is three stars, a near miss is two, anything else is one.
+- **XP and level** — experience from finished runs and lessons. 300 XP is one
+  level.
+- **Streak** — consecutive days with at least one finished run.
+- **Baseline** — the short measured passage in setup that becomes the plan's
+  starting score. It is a result, but not a lesson or a benchmark test.
+- **Smart review** — a generated drill from the keys with the worst accuracy and
+  hesitation in your own history.
+- **Flow test** — a longer generated set at a harder target than a lesson.
+- **Initial payload** — every byte `dist/index.html` loads before any interaction:
+  the entry JavaScript, the initial CSS and the HTML.
+- **Lazy chunk** — a JavaScript or CSS file that loads only when its view opens.
+- **Budget** — a hard gzip limit checked by `scripts/guard.ts` on every build.
+  A budget is either fixed or raised deliberately, with the measurement written
+  down.
+- **Headroom** — the distance between the measured size and the limit. A feature
+  trims before it adds.
+- **Store envelope** — the `{ "version": 2, "data": { ... } }` wrapper around the
+  saved course. It is what makes migration and the read-only mode possible.
+- **Read-only store** — a document written by a newer Keyflow. It is parsed for
+  display, never overwritten, and the app shows one update card.
+- **Backup** — one JSON file with the store and the time-saved assumptions; import
+  checks it before anything is replaced.
+- **Reset-all** — the two-step erase of every local key, which returns the app to
+  setup.
+- **Guard** — the script that measures bytes, checks dependencies, scans source
+  patterns and asserts the security headers.
+- **Acceptance run** — the eight-step path in a real browser that types a full
+  lesson with real key events.
+- **FCP and LCP** — first contentful paint and largest contentful paint, the two
+  paint timings the speed harness records.
 
 ## Credits
 

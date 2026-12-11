@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#08090b" />
+    <title>The making of Keyflow: 32 tasks, one gate — Keyflow</title>
+    <meta
+      name="description"
+      content="How Keyflow was built: the plan, the rules, the order of work, the decisions that were rejected, and what the whole thing cost."
+    />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="The making of Keyflow: 32 tasks, one gate" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0b0d'/%3E%3Cpath d='M11 8v16M22 8l-7 8 7 8' stroke='%23c8f65d' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <header class="site-head">
+      <div class="wrap">
+        <a class="brand" href="../">
+          <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#0a0b0d" />
+            <path
+              d="M11 8v16M22 8l-7 8 7 8"
+              stroke="#c8f65d"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              fill="none"
+            />
+          </svg>
+          Keyflow
+        </a>
+        <nav class="head-nav" aria-label="Site">
+          <a href="../#how">How it works</a>
+          <a href="../#numbers">Numbers</a>
+          <a href="./" aria-current="page">Blog</a>
+          <a class="btn btn-primary" href="https://bindles.github.io/keyflow/app/"
+            >Open Keyflow</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <article class="post">
+        <div class="wrap">
+          <a class="back" href="./">← All posts</a>
+          <p class="meta">2026-12-11 · 15 min read · by bindles</p>
+          <h1>The making of Keyflow: 32 tasks, one gate</h1>
+          <p class="lede">
+            How a typing course gets built when the rules come before the features:
+            the plan, the order of work, the decisions that lost, and the bill at
+            the end of it.
+          </p>
+
+          <p>
+            This post is the making-of. The
+            <a href="why-i-built-keyflow.html">first post</a> explains why Keyflow
+            exists and why it refuses to grow. The
+            <a href="build-log.html">build log</a> covers the bugs and the release
+            path. This one covers the method: how the work was planned, in what
+            order it happened, what was turned down, and what it cost.
+          </p>
+
+          <h2>Rule one: write the plan before the code</h2>
+          <p>
+            The repository has a file called <code>TASKS.md</code>. It holds one
+            active task, a short ordered list of next work, and a dated entry for
+            everything finished, with the evidence for each. A finished task is
+            never deleted. The entry stays with its measurements, its limits and
+            its budget note, because six weeks later the number is the only thing
+            that settles an argument.
+          </p>
+          <p>
+            The one rule around that file is simple: update it before a large
+            change, and update it again after it is verified. That sounds like
+            paperwork. It is the reason the byte table in the README, the numbers
+            on this site and the history in the repository do not disagree with
+            each other.
+          </p>
+
+          <h2>Rule two: put the rules in the build, not in your head</h2>
+          <p>
+            Keyflow is local only. It makes no network calls. It ships no runtime
+            dependency except React. It uses a physical keyboard and nothing else.
+            It keeps every shipped byte under a measured limit.
+          </p>
+          <p>
+            None of that is enforced by good intentions. <code>bun run verify</code>
+            runs three things: a script that checks the course data, the finger map,
+            the storage schema, the languages and the site's links; the TypeScript
+            build; and a guard that parses real imports, scans the source, measures
+            every gzip byte and fails on a violation. A rule that is not in that
+            gate is a rule that will be broken by the next small convenience.
+          </p>
+
+          <h2>The order of work</h2>
+          <p>
+            The work ran in five passes. Each pass ended with a green gate and a
+            dated entry, so a bad idea could be removed at the next pass instead of
+            being found in the release.
+          </p>
+
+          <h3>3 December: the floor</h3>
+          <p>
+            The first day was the plan, the budgets and the guard, then the course
+            data and grading. After that came the parts that were expensive to
+            change later: one shared typing surface for tests and lessons, one
+            storage schema with a version, one result screen, and the first game
+            section. The setup wizard and the real baseline landed the same day,
+            because onboarding decides what a new learner sees first, and that is
+            layout work rather than a later add-on.
+          </p>
+          <p>
+            A full lesson run on that day wrote exactly one document to local
+            storage. That promise has held since: one completed run is one write.
+          </p>
+
+          <h3>4 December: measurement and the safety net</h3>
+          <p>
+            Bytes are not speed, so the same week added a repeatable speed reading:
+            a local server, headless Chromium over the browser protocol, the
+            DevTools Slow 4G preset and 4× CPU throttling, five runs, medians for
+            cold load, first contentful paint, first navigation and the time from a
+            key to the next frame. On one Windows machine that read 1,848 ms cold,
+            2,188 ms to first content, 738 ms to open Progress and 9 ms from key to
+            frame. Those numbers are a before/after tool, not a promise about your
+            laptop, and the repository says so in the same paragraph.
+          </p>
+          <p>
+            The same pass added the backup file, the import checks and the two-step
+            erase, and wrote down the physical-keyboard contract with an honest note
+            for phones and tablets. Both were product decisions made early, because
+            data you cannot move and input you cannot use are not polish.
+          </p>
+
+          <h3>6 and 7 December: the screen and the keyboard</h3>
+          <p>
+            The layout pass measured the app at 320, 360, 720, 768 and 1440 px. It
+            found the progress table forcing a 320 px phone to 391 px wide, and the
+            keyboard guide squeezing fourteen keys into 243 px. Both were real
+            broken layouts, not taste. The run log now stacks its rows and keeps its
+            table header for screen readers; the guide scrolls inside its own card
+            against a fixed board.
+          </p>
+          <p>
+            Then the accessibility pass: focus after a run, focus after a lesson, a
+            result that is actually announced, honest toggle buttons instead of fake
+            tabs, and charts and heat-map keys that carry their values as names.
+            After that, the first full release path: onboarding, a 94-character
+            baseline, the plan, a full lesson with one write, a reload, the reports,
+            corrupt storage, half-valid storage, storage that throws, and a lazy
+            chunk that 404s.
+          </p>
+
+          <h3>10 December: three engines, three languages</h3>
+          <p>
+            The release path already ran in one browser. It was moved into the
+            repository as one command and ran in Chromium, Firefox and WebKit with
+            the same evidence. The only difference was how each engine words a
+            failed module import, which is exactly the sort of thing one browser
+            hides.
+          </p>
+          <p>
+            The interface then learned Spanish and German, including the lesson
+            intro, the typing screen and the result screen. English stays in the
+            entry because it is the fallback and the source of the keys; the other
+            two are lazy chunks that load only when picked. Lesson text stays
+            English on purpose: translating 8,274 characters three times is a
+            content project, not a switch.
+          </p>
+
+          <h3>11 December: publish</h3>
+          <p>
+            The repository, the site, the blog and this README-shaped documentation
+            went up on GitHub Pages, with the site at the root and the app under
+            <code>/app/</code>. One build change made that possible: Vite now writes
+            relative asset paths, so the same build works at a domain root and under
+            a subpath.
+          </p>
+          <p>
+            The same day added six real screenshots, a fourth rhythm chart in a
+            dance-punk style, and a link check that walks every file and anchor in
+            the site as part of the normal gate. The site had been checked once with
+            a temporary script; that evidence dies with the script, so now the check
+            lives in the repository.
+          </p>
+
+          <h2>What it cost to keep it small</h2>
+          <p>
+            A budget is not free. This is what the 149.2 kB bought and what it
+            refused.
+          </p>
+
+          <h3>The result screen is not its own chunk</h3>
+          <p>
+            Splitting it looks tidy. Measured, a separate chunk costs about 1.2 kB,
+            and a manual chunk is preloaded into the first visit. So the shared
+            result stays in the run chunk. The tidy version was worse for the person
+            waiting for the page.
+          </p>
+
+          <h3>No router, no state library, no chart package</h3>
+          <p>
+            One switch owns navigation, scroll reset and focus, which is more than a
+            router would do for free. One small store owns the data. Charts are SVG
+            paths written by hand. Every one of those choices is fewer bytes and one
+            more thing to maintain, and in this app that trade went the same way
+            every time.
+          </p>
+
+          <h3>No accounts, no sync, no service worker</h3>
+          <p>
+            Local data plus one export file covers moving between browsers. Sync
+            would need a server and a privacy policy, and it would make the product
+            bigger than the problem. There is no offline install either: a loaded
+            page keeps working, but a reload needs the server, and the app says so
+            instead of promising an app-like install it does not have.
+          </p>
+
+          <h3>Text is the one thing a bundler cannot cut</h3>
+          <p>
+            The interface language work raised the initial JavaScript limit from 90
+            to 93 kB, then the total from 102 to 103 kB, then all JS from 132 to
+            135 kB and shipped from 147 to 150 kB. Every raise is dated, measured
+            and explained, and each one bought something a learner meets on screen:
+            a course they can read in their own language, including the lesson they
+            are typing.
+          </p>
+          <p>
+            The one raise that had no feature behind it was the smallest and the most
+            useful. After the accessibility pass, all JS sat 26 bytes under its
+            limit. That is not a budget, it is a trap: the next typo fix would have
+            failed the build for no real reason. An audit found nothing removable, so
+            the limit moved by one kilobyte with the audit written down. A raise
+            with a measurement is a decision. A raise without one is a leak.
+          </p>
+
+          <h2>What the checks found that a person did not</h2>
+          <p>
+            The build log has the full list. Three are worth repeating here because
+            they show what the gate is for.
+          </p>
+          <ul>
+            <li>
+              The rhythm synthesiser scheduled fewer bars than the chart, so the last
+              few seconds of every song played over silence. The check now asserts
+              that the music outlasts the final note of every song.
+            </li>
+            <li>
+              A completed run was announced through a live region that mounted with
+              its text already inside it, which is not reliably announced. The result
+              heading now takes focus and carries the sentence itself.
+            </li>
+            <li>
+              The progress table broke a 320 px screen, and a temporary browser
+              window drops key events while it is hidden. Both were found by
+              measuring and driving the real browser, not by reading the code.
+            </li>
+          </ul>
+
+          <h2>What is still open</h2>
+          <p>
+            GitHub Pages cannot set response headers, so the security policy in
+            <code>public/_headers</code> has never been checkable at a real edge.
+            That task stays open with the exact <code>curl -I</code> list it needs.
+            Safari on real hardware, a real phone and a screen reader are untested,
+            and the speed numbers come from one machine. The licence is not chosen,
+            so the code is not formally open source yet. Spanish and German are the
+            author's own writing with no native review.
+          </p>
+          <p>
+            None of that is hidden in a footnote. The site has a column for it, the
+            README has a limitations section, and every task entry ends with its
+            limits. A small app is easy to describe honestly, because there is not
+            much to describe.
+          </p>
+
+          <h2>By the numbers</h2>
+          <ul>
+            <li>45 lessons, 8,274 characters of practice text, three tracks.</li>
+            <li>149.2 kB gzip for everything, in 17 JS and CSS assets.</li>
+            <li>92.4 kB of initial JavaScript, 9.4 kB of initial CSS, 0.8 kB of HTML.</li>
+            <li>169 interface keys in English, Spanish and German.</li>
+            <li>Four original synth charts, three games, one keyboard guide.</li>
+            <li>Eight release steps, passed in Chromium, Firefox and WebKit.</li>
+            <li>41 local site links in four pages, checked by the gate.</li>
+            <li>Zero network calls after the assets load.</li>
+          </ul>
+
+          <h2>What I would tell the next person</h2>
+          <p>
+            Write the rules down before the first feature, and put the rules in the
+            build. Measure the thing you are afraid of, not the thing that is easy
+            to measure. Keep one owner for each concern, because small apps stay
+            small when the boundaries stay sharp. Test the failure paths with the
+            same care as the happy path. And when something is unverified, say so in
+            the same sentence as the claim.
+          </p>
+          <p>
+            Keyflow is not finished. It is measured, documented, published, and
+            honest about the gaps. The task list is public, so you can read the
+            whole story with its dates, its numbers and its failures:
+            <a href="https://github.com/bindles/keyflow/blob/main/TASKS.md"
+              >TASKS.md</a
+            >.
+          </p>
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-foot">
+      <div class="wrap">
+        <div>
+          <div class="brand" style="margin-bottom: 10px">Keyflow</div>
+          <p class="foot-note">
+            A local-only typing course. Built with React 19, Vite and TypeScript.
+          </p>
+        </div>
+        <div class="foot-links">
+          <a href="https://github.com/bindles/keyflow">Source</a>
+          <a href="https://bindles.github.io/keyflow/app/">Open the app</a>
+          <a href="../">Home</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

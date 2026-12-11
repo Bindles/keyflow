@@ -17,6 +17,30 @@ It is not a typing test with a leaderboard, and it is not a school. It is a
 course with a baseline, a plan, 45 lessons, a finger guide, review that targets
 your weak keys, and a private record of every run you finish.
 
+## Fact sheet
+
+Copy-paste facts. Every number below is in the repository or on the live site.
+
+| Field | Value |
+| --- | --- |
+| Name | Keyflow |
+| One line | A local-only typing course that fits in 149 kB. |
+| Site | https://bindles.github.io/keyflow/ |
+| App | https://bindles.github.io/keyflow/app/ |
+| Source | https://github.com/bindles/keyflow |
+| Maker | bindles on GitHub |
+| Price | Free to use, no account |
+| Licence | Not chosen yet, so the code is not formally open source |
+| Size | 149.4 kB gzip in total; 101.8 kB initial payload |
+| Lessons | 45 across three tracks; 8,274 characters of practice text |
+| Languages | English, Spanish and German interface; the practice text is English |
+| Platform | A current browser and a physical keyboard |
+| Data | Three local keys, JSON export and import, two-step erase |
+| Network | No requests after the assets load |
+| Proof | Eight release steps in Chromium, Firefox and WebKit; budget and link guards on every build |
+| Press images | Six 1440×900 PNGs in `docs/images/` |
+| Contact | Open an issue on the repository |
+
 ## Taglines
 
 Pick one per placement; do not stack them.
@@ -114,8 +138,8 @@ Five short posts. No hashtag spam; add one tag only if the platform needs it.
    rows and keeping the header in the DOM for screen readers. Small lesson, good
    habit: test the narrow case with a number, not a screenshot.
 
-5. The same release path now runs in Chromium, Firefox, and WebKit. Six of six
-   steps in each. The only difference was how each engine words a failed dynamic
+5. The same release path now runs in Chromium, Firefox, and WebKit. Eight of
+   eight steps in each. The only difference was how each engine words a failed dynamic
    import, which is exactly the kind of thing one browser hides.
 
 ## Email announcement
@@ -196,9 +220,9 @@ README section before you reuse it.
 
 **Where is my data?**
 
-In your browser's local storage, under two keys: your course store and your
-time-saved assumptions. There is no server and no account. If you clear site data,
-the progress goes with it.
+In your browser's local storage, under three keys: your course store, your
+time-saved assumptions and your interface language. There is no server and no
+account. If you clear site data, all three go with it.
 
 **Does it work offline?**
 
@@ -240,10 +264,71 @@ pretending.
 
 **How big is it?**
 
-About 149 kB gzip for everything: 92.3 kB of initial JavaScript, 9.4 kB of initial
-CSS, 0.8 kB of HTML, and the rest in lazy chunks (including the Spanish and German
-interface dictionaries). The exact table is in the README and the guard test fails
-the build if a limit is crossed.
+About 149.4 kB gzip for everything: 92.4 kB of initial JavaScript, 9.4 kB of
+initial CSS, 0.8 kB of HTML, and the rest in lazy chunks (including the Spanish
+and German interface dictionaries and the games). The exact table is in the
+README, and the guard fails the build if a limit is crossed.
+
+## Answers to likely comments
+
+Short replies for a launch thread. Keep them factual; link the repository when a
+number is involved.
+
+**Why is there no account or sync?**
+
+A typing course does not need an identity. Local data plus one JSON export covers
+moving between browsers. Sync would need a server, a policy and a privacy story,
+and it would make the product bigger than the problem.
+
+**Is it open source?**
+
+The repository is public, but no licence is chosen yet, so reuse is not granted.
+That is a decision for the owner, not an accident, and the README says so.
+
+**Why no phone version?**
+
+A phone keyboard cannot teach touch typing. The app shows an honest note on touch
+devices instead of pretending. A paired hardware keyboard works once the text
+surface has focus.
+
+**How do you know it works?**
+
+`bun run verify` checks the data, the logic, the types, the bytes, the headers and
+the site links on every build. The release path types a full lesson with real key
+events and passes in Chromium, Firefox and WebKit. What is not verified is listed
+on the site: Safari on real hardware, real phones, screen readers and edge
+headers.
+
+**Why care about 149 kB?**
+
+Bytes are the part of performance a small project can control completely. A hard
+budget turns "should we add this?" into a measurement, and it keeps the page
+quick on a slow connection. The README records every raise with its reason.
+
+**Does it track anything?**
+
+No. There is no analytics, no telemetry, no font request and no CDN. After the
+assets load, the network panel is quiet. The guard fails the build on a remote URL
+or a network API.
+
+**Can I add my own lessons?**
+
+Yes, in the repository: `src/data/course.ts`, then `bun run check`. The check will
+reject a duplicate id, a focus key that is missing from the text, a character
+without a finger mapping, or anything outside printable ASCII. There is no
+in-app lesson editor, and none is planned.
+
+**Why is the interface translated but not the lessons?**
+
+8,274 characters times three languages is a content project, and every typo would
+become a translation bug. The interface is what a learner meets before they type,
+so that is what ships in three languages.
+
+**How was it made?**
+
+The [making-of post](https://bindles.github.io/keyflow/blog/making-keyflow.html)
+and [`TASKS.md`](https://github.com/bindles/keyflow/blob/main/TASKS.md) have the
+order of work, the rejected options and the dated evidence.
 
 ## What not to claim
 
