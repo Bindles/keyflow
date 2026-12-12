@@ -285,9 +285,10 @@ and it would make the product bigger than the problem.
 
 **Is it open source?**
 
-Yes, under the MIT licence. `LICENSE` covers the whole repository: the code, the
-45 lessons and their practice text, the interface copy in three languages, the
-screenshots and the music arrangements. The only exception is a few traditional
+Yes, under the MIT licence. `LICENSE` is the standard MIT text, and
+`LICENSE-SCOPE.md` names what it covers: the code, the 45 lessons and their
+practice text, the interface copy in three languages, the screenshots and the
+music arrangements. The only exception is a few traditional
 typing pangrams, which were never anyone's property. Keep the copyright line
 when you reuse it.
 
@@ -348,8 +349,8 @@ order of work, the rejected options and the dated evidence.
   arrangements with no recordings or lyrics.
 - No privacy certification. Say what the code does: no network calls, no
   analytics, local storage only. Do not imply an audit that did not happen.
-- No licence other than MIT. `LICENSE` is the source of truth, and it covers
-  the lesson text as well as the code.
+- No licence other than MIT. `LICENSE` is the source of truth, and
+  `LICENSE-SCOPE.md` says it covers the lesson text as well as the code.
 - No invented users, testimonials, or quotes. There are none in the repo.
 
 ## Assets

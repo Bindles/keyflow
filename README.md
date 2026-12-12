@@ -861,6 +861,7 @@ limit is crossed.
 ## Licence
 
 **MIT.** The full text is in [LICENSE](LICENSE).
+[LICENSE-SCOPE.md](LICENSE-SCOPE.md) names what it covers.
 
 The licence covers the whole repository, not only the program: the 45 lessons and
 their practice text, the drill and review rules, the interface copy in English,
