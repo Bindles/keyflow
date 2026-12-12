@@ -11,14 +11,14 @@ import {
   streakPoints,
 } from '../src/fun/scoring'
 import { LANE_INDEX, LANES, SONGS, buildChart, type Song } from '../src/fun/songs'
-import { buildDrill } from '../src/lib/drill'
+import { buildDrill, dailyDrill } from '../src/lib/drill'
 import { MAX_BACKUP_BYTES, encodeBackup, parseBackup } from '../src/lib/backup'
 import { fingerForChar } from '../src/lib/fingers'
 import { dayKey, isTestRun } from '../src/lib/format'
 import { EN, LOCALES, isLocale, resolveLocale, translate } from '../src/lib/i18n'
 import { dictionary as es } from '../src/locales/es'
 import { dictionary as de } from '../src/locales/de'
-import { gradeLesson, levelInfo } from '../src/lib/progress'
+import { activityStreak, gradeLesson, levelInfo, settleFreeze } from '../src/lib/progress'
 import { resultMetrics, resultTimeline } from '../src/lib/results'
 import {
   STORE_VERSION,
@@ -119,6 +119,43 @@ if (gradeLesson(fakeResult(lesson.targetWpm, lesson.targetAccuracy), lesson).sta
 }
 if (levelInfo(300).level !== 2) issues.push('level math is wrong at 300 xp')
 
+// The daily drill is one timed set from the weak keys.
+const daily = dailyDrill({ q: { hits: 2, misses: 6, ms: 900 }, f: { hits: 9, misses: 1, ms: 900 } })
+if (daily.limitMs !== 60_000) issues.push('the daily drill is not limited to 60 seconds')
+if (daily.lang !== 'drill' || daily.code.length < 120) {
+  issues.push('the daily drill did not build a usable set')
+}
+if (!daily.focus?.length || daily.focus[0] !== 'q') {
+  issues.push('the daily drill did not start from the weakest key')
+}
+
+// A freeze bridges exactly one missed day, then clears after a week.
+const at = Date.now()
+const daysAgo = (n: number) => dayKey(at - n * 86_400_000)
+const chain = (offsets: number[]) => offsets.map((n) => ({ day: daysAgo(n), xp: 10, minutes: 2 }))
+const gap = chain([0, 2])
+if (settleFreeze(gap, null, at) !== daysAgo(1)) {
+  issues.push('a freeze did not cover one missed day')
+}
+if (settleFreeze(chain([0, 1, 2]), null, at) !== null) {
+  issues.push('a freeze was spent with no missed day')
+}
+if (settleFreeze(chain([0, 3]), null, at) !== null) {
+  issues.push('a freeze covered two missed days')
+}
+if (activityStreak(gap, daysAgo(1)) !== 3) {
+  issues.push('a frozen day did not join the streak')
+}
+if (activityStreak(gap, null) !== 1) {
+  issues.push('a missed day still counted without a freeze')
+}
+if (settleFreeze(chain([0, 1, 2, 3, 4, 5, 6, 7]), daysAgo(7), at) !== null) {
+  issues.push('a freeze did not clear after a full week')
+}
+if (settleFreeze(chain([0, 1, 2]), daysAgo(2), at) !== daysAgo(2)) {
+  issues.push('an early freeze was dropped before its week')
+}
+
 // Corrupt or old storage must degrade to a usable store, never a white screen.
 const dirty = parseStore(
   JSON.stringify({
@@ -186,6 +223,19 @@ if (currentDoc.readOnly || currentDoc.version !== STORE_VERSION) {
 if (!canWriteStorage(currentDoc)) issues.push('current storage was not writable')
 if (currentDoc.store.profile?.experience !== 'fast' || !currentDoc.store.lessons['home-base']) {
   issues.push('current storage envelope lost progress')
+}
+const v2Envelope = parseDocument(JSON.stringify({ version: 2, data: dirty }))
+if (v2Envelope.readOnly || v2Envelope.store.freeze !== null) {
+  issues.push('a v2 document was not upgraded to a writable v3 store')
+}
+const frozenDoc = parseDocument(
+  JSON.stringify({ version: STORE_VERSION, data: { ...dirty, freeze: '2026-12-04' } }),
+)
+if (frozenDoc.store.freeze !== '2026-12-04') {
+  issues.push('the freeze day was not read back')
+}
+if (parseStore(JSON.stringify({ ...dirty, freeze: 42 })).freeze !== null) {
+  issues.push('a malformed freeze value was trusted')
 }
 const oldEnvelope = parseDocument(JSON.stringify({ version: 1, data: dirty }))
 if (oldEnvelope.readOnly || oldEnvelope.version !== 1 || !oldEnvelope.store.lessons['home-base']) {

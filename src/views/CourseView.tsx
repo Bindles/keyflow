@@ -24,7 +24,7 @@ function warmLesson() {
   void loadLesson()
 }
 
-export function CourseView() {
+export function CourseView({ onDaily }: { onDaily: () => void }) {
   const store = useStore()
   const { t } = useLocale()
   const profile = store.profile
@@ -92,6 +92,7 @@ export function CourseView() {
             store={store}
             totalCompleted={totalCompleted}
             completedInTrack={completedInTrack}
+            onDaily={onDaily}
           />
 
           <p className="plan-line" ref={planRef} tabIndex={-1}>

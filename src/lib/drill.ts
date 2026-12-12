@@ -146,3 +146,21 @@ export function buildDrill(
     focus: weak.length ? weak : undefined,
   }
 }
+
+/**
+ * The daily drill: one timed set from the weak keys, long enough that a normal
+ * typist reaches the end at about the limit. The clock ends the run, so the
+ * text can overshoot without changing the promise.
+ */
+export function dailyDrill(
+  keys: Record<string, KeyDelta>,
+  seconds = 60,
+): Snippet {
+  const drill = buildDrill(keys, 320)
+  return {
+    ...drill,
+    id: `daily-${Date.now().toString(36)}`,
+    title: `${seconds}-second drill`,
+    limitMs: seconds * 1000,
+  }
+}

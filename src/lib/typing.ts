@@ -118,7 +118,7 @@ export function typeChar(session: Session, char: string, now: number): Session {
     phase: 'running',
   }
 
-  return next.pos >= code.length ? finish(next, now) : next
+  return next.pos >= code.length ? endSession(next, now) : next
 }
 
 export function canSkipIndent(session: Session): boolean {
@@ -161,7 +161,7 @@ export function skipIndent(session: Session, now: number): Session {
     phase: 'running',
   }
 
-  return pos >= code.length ? finish(next, now) : next
+  return pos >= code.length ? endSession(next, now) : next
 }
 
 export function backspace(session: Session, now: number): Session {
@@ -197,8 +197,14 @@ export function consistency(timeline: number[]): number {
   return Math.max(0, Math.min(100, (1 - Math.sqrt(variance) / mean) * 100))
 }
 
-function finish(session: Session, now: number): Session {
-  const ms = Math.max(300, now - (session.startedAt ?? now))
+/**
+ * End a run, whether the text ran out or a timed set hit its limit. `chars` is
+ * what the run reached, so a timed stop does not claim the whole text.
+ */
+export function endSession(session: Session, now: number): Session {
+  if (session.phase === 'done' || session.startedAt === null) return session
+  const reached = session.pos
+  const ms = Math.max(300, now - session.startedAt)
   const seconds = ms / 1000
   const typed = session.correctKeys + session.wrongKeys
   const timeline = [...session.timeline]
@@ -215,7 +221,7 @@ function finish(session: Session, now: number): Session {
     accuracy: typed > 0 ? (session.correctKeys / typed) * 100 : 100,
     consistency: consistency(timeline),
     seconds,
-    chars: session.snippet.code.length,
+    chars: reached,
     errors: session.wrongKeys,
     maxCombo: session.maxCombo,
     timeline,

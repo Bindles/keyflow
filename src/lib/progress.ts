@@ -25,9 +25,16 @@ export function todayActivity(activity: Activity[]): Activity {
   return activity.find((entry) => entry.day === today) ?? { day: today, xp: 0, minutes: 0 }
 }
 
-export function activityStreak(activity: Activity[]): number {
+const DAY_MS = 86_400_000
+
+/**
+ * Consecutive days with a run. A day saved by a freeze counts as present, so
+ * one missed day does not reset the chain. `frozen` is that saved day, if any.
+ */
+export function activityStreak(activity: Activity[], frozen: string | null = null): number {
   if (activity.length === 0) return 0
   const days = new Set(activity.map((entry) => entry.day))
+  if (frozen) days.add(frozen)
   const cursor = new Date()
   if (!days.has(dayKey(cursor.getTime()))) {
     cursor.setDate(cursor.getDate() - 1)
@@ -39,6 +46,21 @@ export function activityStreak(activity: Activity[]): number {
     cursor.setDate(cursor.getDate() - 1)
   }
   return streak
+}
+
+/**
+ * Spend the freeze only when it is needed: the run lands today, yesterday is
+ * empty, and the day before has a run. Once the saved chain reaches a week the
+ * record clears, which makes the next freeze available.
+ */
+export function settleFreeze(
+  activity: Activity[],
+  frozen: string | null,
+  now: number,
+): string | null {
+  if (frozen) return activityStreak(activity, frozen) >= 7 ? null : frozen
+  const has = (time: number) => activity.some((entry) => entry.day === dayKey(time))
+  return !has(now - DAY_MS) && has(now - 2 * DAY_MS) ? dayKey(now - DAY_MS) : null
 }
 
 export function gradeLesson(result: TestResult, lesson: Lesson) {

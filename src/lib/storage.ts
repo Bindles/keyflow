@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { dayKey } from './format'
 import { DEFAULT_LOCALE, resolveLocale, type Locale } from './i18n'
+import { settleFreeze } from './progress'
 import type { KeyDelta } from './typing'
 import type { TestResult } from './types'
 
@@ -12,7 +13,7 @@ const KEY = 'keyflow.store.v1'
  */
 const LOCALE_KEY = 'keyflow.locale.v1'
 /** Bump this and add a migration branch whenever the persisted shape changes. */
-export const STORE_VERSION = 2
+export const STORE_VERSION = 3
 const LEGACY_VERSION = 1
 const MAX_RESULTS = 250
 const MAX_ACTIVITY = 180
@@ -76,6 +77,8 @@ export interface Store {
   profile: Profile | null
   activity: Activity[]
   arcade: Record<string, ArcadeBest>
+  /** The day a streak freeze saved, if one is spent (v3). */
+  freeze: string | null
 }
 
 export interface StorageStatus {
@@ -98,6 +101,7 @@ const EMPTY: Store = {
   profile: null,
   activity: [],
   arcade: {},
+  freeze: null,
 }
 
 type UnknownRecord = Record<string, unknown>
@@ -310,6 +314,8 @@ function parseStoreData(value: unknown): Store {
     activity.splice(0, Math.max(0, activity.length - MAX_ACTIVITY))
   }
 
+  // v2 had no freeze field; a missing or malformed value is simply no freeze.
+  const frozen = text(parsed.freeze)
   return {
     results,
     keys,
@@ -317,6 +323,7 @@ function parseStoreData(value: unknown): Store {
     profile: parseProfile(parsed.profile),
     activity,
     arcade,
+    freeze: frozen && frozen.length <= 10 ? frozen : null,
   }
 }
 
@@ -343,7 +350,8 @@ export function parseDocument(raw: string | null): ParsedDocument {
   }
   return {
     store: parseStoreData(parsed.data ?? parsed),
-    readOnly: version !== LEGACY_VERSION && version !== STORE_VERSION,
+    // Every integer schema up to this build writes; anything newer is read-only.
+    readOnly: !Number.isInteger(version) || version < LEGACY_VERSION || version > STORE_VERSION,
     version,
   }
 }
@@ -511,11 +519,13 @@ function recordRun(
   xp: number,
   lessons?: Record<string, LessonProgress>,
 ) {
+  const activity = bumpActivity(state.activity, Math.max(0, result.seconds / 60), xp)
   const next: Store = {
     ...state,
     results: [...state.results, result].slice(-MAX_RESULTS),
     keys: mergeKeys(state.keys, keys),
-    activity: bumpActivity(state.activity, Math.max(0, result.seconds / 60), xp),
+    activity,
+    freeze: settleFreeze(activity, state.freeze, Date.now()),
   }
   if (lessons) next.lessons = lessons
   commit(next)

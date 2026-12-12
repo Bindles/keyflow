@@ -223,6 +223,15 @@ export function findBrowser(): { path: string; channel: string } {
   }
   add(join(programFiles, 'Microsoft', 'Edge', 'Application', 'msedge.exe'), 'Edge')
   add(join(programFilesX86, 'Microsoft', 'Edge', 'Application', 'msedge.exe'), 'Edge')
+  // Playwright's browser cache ships a plain Chromium; useful when neither
+  // Chrome nor Edge is installed on the machine.
+  const playwright = localAppData ? join(localAppData, 'ms-playwright') : ''
+  if (playwright) {
+    for (const name of safeReaddir(playwright).filter((entry) => entry.startsWith('chromium-')).sort().reverse()) {
+      add(join(playwright, name, 'chrome-win64', 'chrome.exe'), 'Chromium (Playwright cache)')
+      add(join(playwright, name, 'chrome-win', 'chrome.exe'), 'Chromium (Playwright cache)')
+    }
+  }
 
   const versionParts = (value: string) =>
     value.split('.').map((part) => Number(part)).filter((part) => Number.isFinite(part))

@@ -45,14 +45,14 @@ const NAV = [
 
 export default function App() {
   const [view, setView] = useState<View>('course')
-  const [drillIntent, setDrillIntent] = useState(false)
+  const [drillIntent, setDrillIntent] = useState<'weak' | 'daily' | null>(null)
   const [funEpoch, setFunEpoch] = useState(0)
   const store = useStore()
   const storage = useStorageStatus()
   const { locale, t, setLocale, options } = useLocale()
   const xp = totalXp(store.activity)
   const level = levelInfo(xp)
-  const streak = activityStreak(store.activity)
+  const streak = activityStreak(store.activity, store.freeze)
   const mainRef = useRef<HTMLElement | null>(null)
   const previousView = useRef<View>(view)
   const previousFunEpoch = useRef(funEpoch)
@@ -79,12 +79,17 @@ export default function App() {
     mainRef.current?.focus({ preventScroll: true })
   }, [funEpoch, view])
 
-  const openDrill = useCallback(() => {
-    setDrillIntent(true)
-    navigate('type')
-  }, [navigate])
+  // One intent for both entry points: the weak-key drill from Progress and the
+  // timed daily drill from the course home.
+  const openDrill = useCallback(
+    (kind: 'weak' | 'daily' = 'weak') => {
+      setDrillIntent(kind)
+      navigate('type')
+    },
+    [navigate],
+  )
 
-  const consumeIntent = useCallback(() => setDrillIntent(false), [])
+  const consumeIntent = useCallback(() => setDrillIntent(null), [])
 
   return (
     <div className="app">
@@ -175,7 +180,7 @@ export default function App() {
         ) : (
           <ErrorBoundary>
             <Suspense fallback={<LoadingView label={t('view.loading')} />}>
-              {view === 'course' && <CourseView />}
+              {view === 'course' && <CourseView onDaily={() => openDrill('daily')} />}
               {view === 'fun' && <FunView key={funEpoch} onNavigate={navigate} />}
               {view === 'type' && (
                 <TypeView

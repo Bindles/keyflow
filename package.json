@@ -12,6 +12,8 @@
     "perf": "bun scripts/perf.ts",
     "acceptance": "bun scripts/acceptance.ts",
     "screenshots": "bun scripts/screenshots.ts",
+    "video": "bun scripts/lesson-video.ts",
+    "card": "bun scripts/social-card.ts",
     "splain": "bun scripts/splain.ts",
     "sites": "bun scripts/sites.ts",
     "preview": "vite preview"

@@ -6,6 +6,8 @@ export interface Snippet {
   title: string
   code: string
   focus?: string[]
+  /** Timed sets stop at this many milliseconds instead of the last character. */
+  limitMs?: number
 }
 
 export const LANGS: { id: Exclude<Lang, 'drill' | 'baseline'>; label: string }[] = [

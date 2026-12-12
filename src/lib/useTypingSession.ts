@@ -5,6 +5,7 @@ import {
   backspace,
   canSkipIndent,
   createSession,
+  endSession,
   skipIndent,
   stats,
   tick,
@@ -46,14 +47,20 @@ export function useTypingSession(initial: Snippet, onDone?: (session: Session) =
 
   useEffect(() => {
     if (session.phase !== 'running') return
+    const limit = session.snippet.limitMs
     // 5 Hz is enough for live numbers; 10 Hz doubled render work for no visible gain.
+    // The same tick ends a timed set, so a 60-second drill needs no second timer.
     const id: number = window.setInterval(() => {
       const time = performance.now()
       setNow(time)
-      setSession((current) => tick(current, time))
+      setSession((current) =>
+        limit && current.startedAt !== null && time - current.startedAt >= limit
+          ? endSession(current, time)
+          : tick(current, time),
+      )
     }, 200)
     return () => window.clearInterval(id)
-  }, [session.phase])
+  }, [session.phase, session.snippet.limitMs])
 
   useEffect(() => {
     if (session.phase !== 'done' || !session.result) return

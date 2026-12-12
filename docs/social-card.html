@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Keyflow social card (source, not published)</title>
+    <style>
+      :root {
+        --bg: #08090b;
+        --ink: #f2f4f7;
+        --ink-2: #c6ccd6;
+        --muted: #8b919d;
+        --accent: #c8f65d;
+        --line: rgba(255, 255, 255, 0.12);
+        --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
+        --mono: "Cascadia Code", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
+          monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: var(--bg);
+      }
+      body {
+        font-family: var(--sans);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+        position: relative;
+      }
+      .grid {
+        position: absolute;
+        inset: 0;
+        background-image: linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+        background-size: 48px 48px;
+        mask-image: radial-gradient(120% 90% at 20% 20%, #000 40%, transparent 100%);
+      }
+      .glow {
+        position: absolute;
+        width: 760px;
+        height: 760px;
+        right: -180px;
+        top: -260px;
+        background: radial-gradient(circle, rgba(200, 246, 93, 0.18), transparent 62%);
+        filter: blur(8px);
+      }
+      .frame {
+        position: absolute;
+        inset: 0;
+        padding: 78px 0 0 72px;
+      }
+      .copy {
+        width: 556px;
+      }
+      .eyebrow {
+        font-family: var(--mono);
+        font-size: 15px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 18px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 27px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        margin-bottom: 26px;
+      }
+      .brand svg {
+        display: block;
+      }
+      h1 {
+        font-size: 76px;
+        line-height: 1.0;
+        letter-spacing: -0.035em;
+        font-weight: 680;
+        margin: 0 0 24px;
+      }
+      h1 em {
+        font-style: normal;
+        color: var(--accent);
+      }
+      p.lede {
+        font-size: 25px;
+        line-height: 1.42;
+        color: var(--ink-2);
+        margin: 0 0 28px;
+        max-width: 470px;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        max-width: 470px;
+      }
+      .chip {
+        font-family: var(--mono);
+        font-size: 16px;
+        color: var(--ink-2);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 6px 14px;
+        background: rgba(255, 255, 255, 0.03);
+      }
+      .url {
+        margin-top: 34px;
+        font-family: var(--mono);
+        font-size: 16px;
+        color: var(--muted);
+      }
+      .shot {
+        position: absolute;
+        right: -52px;
+        top: 148px;
+        border-radius: 18px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        box-shadow: 0 40px 90px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+        width: 640px;
+        height: 400px;
+      }
+      .shot img {
+        display: block;
+        width: 1440px;
+        height: 900px;
+        transform: scale(0.4445);
+        transform-origin: 0 0;
+      }
+      .shot .tag {
+        position: absolute;
+        left: 14px;
+        bottom: 14px;
+        font-family: var(--mono);
+        font-size: 14px;
+        color: #0a0b0d;
+        background: var(--accent);
+        border-radius: 999px;
+        padding: 4px 11px;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="glow"></div>
+    <div class="grid"></div>
+    <div class="frame">
+      <div class="copy">
+        <div class="brand">
+          <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#101216" />
+            <rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#2a2e36" />
+            <path
+              d="M11 8v16M22 8l-7 8 7 8"
+              stroke="#c8f65d"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              fill="none"
+            />
+          </svg>
+          Keyflow
+        </div>
+        <div class="eyebrow">A local-only typing course</div>
+        <h1>Learn to type,<br /><em>for real</em>.</h1>
+        <p class="lede">
+          45 lessons, three tracks, and a finger guide on every key. Your record
+          stays in this browser.
+        </p>
+        <div class="chips">
+          <span class="chip">149 kB, all of it</span>
+          <span class="chip">no account</span>
+          <span class="chip">no sync</span>
+        </div>
+        <div class="url">keyflow-qc9rul.freebuff.site</div>
+      </div>
+      <div class="shot">
+        <img src="images/typing-guide.png" alt="" />
+        <span class="tag">finger guide on</span>
+      </div>
+    </div>
+  </body>
+</html>

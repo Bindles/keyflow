@@ -102,6 +102,12 @@ Keyflow teaches touch typing with a real course rather than a timer.
 - **Adaptive review.** The store keeps per-key accuracy and timing, so review
   drills target the keys that actually cost time instead of repeating a fixed
   list.
+- **A one-button daily drill.** The course home has one button that starts a
+  timed 60-second set built from your weakest keys. The clock ends the run, so
+  the length is the same for a fast and a slow typist.
+- **A streak freeze.** One missed day does not break the chain: the next run
+  covers the gap and spends the freeze. The freeze comes back once the saved
+  chain reaches seven days. Two missed days still reset it.
 - **Stars, XP, levels and streaks.** A lesson run is graded against its own speed
   and accuracy target; a first pass earns full XP, a personal best earns less,
   and repeats earn a small practice reward.
@@ -241,7 +247,7 @@ table; `src/lib/results.ts` formats one run into the six shared metrics.
 
 ```json
 {
-  "version": 2,
+  "version": 3,
   "data": {
     "results": [
       {
@@ -270,13 +276,19 @@ table; `src/lib/results.ts` formats one run into the six shared metrics.
       "baseline": { "wpm": 44, "accuracy": 100, "when": "2026-12-10T18:05:00.000Z" }
     },
     "activity": [],
-    "arcade": {}
+    "arcade": {},
+    "freeze": null
   }
 }
 ```
 
 - The older bare object is still readable as legacy v1 and is upgraded on the
-  next write, not on read.
+  next write, not on read. Version 2 had no `freeze` field; it reads as `null`
+  and is rewritten as v3 by the next run. Every whole version up to this build
+  writes; anything newer is read-only.
+- The `freeze` value is the one day a streak freeze saved, or `null`. It is spent
+  by the run that returns after that missed day and clears when the chain reaches
+  seven days.
 - A document written by a newer Keyflow is never overwritten. It is parsed only
   for safe display, the app shows one read-only notice, and every commit is
   blocked. That is the whole point of the version check.
@@ -578,15 +590,15 @@ before any interaction. Measured on 2026-12-10.
 
 | Budget | Limit | Current |
 | --- | ---: | ---: |
-| Initial JS | 93 kB | 92.4 kB |
+| Initial JS | 93 kB | 92.8 kB |
 | Initial CSS | 10 kB | 9.4 kB |
 | Initial HTML | 3 kB | 0.8 kB |
-| Initial total | 103 kB | 101.8 kB |
-| Total JS, all lazy chunks | 135 kB | 134.1 kB |
+| Initial total | 103 kB | 102.2 kB |
+| Total JS, all lazy chunks | 135 kB | 134.9 kB |
 | Total CSS, all chunks | 14 kB | 13.9 kB |
-| Largest single JS chunk | 93 kB | 92.4 kB |
+| Largest single JS chunk | 93 kB | 92.8 kB |
 | JS/CSS assets | 18 | 17 |
-| Total shipped gzip | 150 kB | 149.2 kB |
+| Total shipped gzip | 150 kB | 150.0 kB |
 
 The budgets are enforced by `bun scripts/guard.ts`, which measures every shipped
 byte and fails the build on a violation. They are not targets to grow into.
@@ -780,9 +792,14 @@ engine coverage, and the interface languages.
 
 ## FAQ
 
-**Is it free?** The app runs locally and the repository is public. The licence is
-not chosen yet, so the code is not formally open source until a licence file is
-added. See [Licence](#licence).
+**Is it free?** Yes. The app runs locally, and the code is open source under the
+MIT licence: read it, change it, run your own copy, or sell a product built on
+it. The lesson text comes under the same licence. See [Licence](#licence).
+
+**What is the streak freeze?** One free pass for one missed day. If a run lands
+the day after a gap of exactly one day, the gap is saved and the freeze is spent.
+It clears again when the chain reaches seven days. Two missed days in a row still
+reset the streak.
 
 **Where is my data?** In this browser, under three local keys. There is no server
 and no account. If you clear site data, the progress goes with it.
@@ -806,7 +823,7 @@ indentation, and Tab skips indentation in any lesson.
 **Does it work on a phone?** You can read it on a phone, and a paired hardware
 keyboard works once the code surface is focused. There is no touch typing path.
 
-**How big is it?** About 149 kB gzip for everything: 92.4 kB of initial
+**How big is it?** About 150 kB gzip for everything: 92.8 kB of initial
 JavaScript, 9.4 kB of initial CSS, 0.8 kB of HTML, and the rest in lazy chunks,
 including the Spanish and German dictionaries. The guard test fails the build if a
 limit is crossed.
@@ -843,9 +860,23 @@ limit is crossed.
 
 ## Licence
 
-No licence file is present in this repository yet, so the licence is not chosen.
-Until one is added, treat the code as all rights reserved. If you want to use it,
-open an issue and ask.
+**MIT.** The full text is in [LICENSE](LICENSE).
+
+The licence covers the whole repository, not only the program: the 45 lessons and
+their practice text, the drill and review rules, the interface copy in English,
+Spanish and German, the project site and blog copy, the screenshots in
+`docs/images/`, and the music arrangements synthesised in the games. All of it was
+written or made for this project.
+
+One exception: a few practice lines are traditional typing pangrams, such as
+"Pack my box with five dozen liquor jugs." and "Sphinx of black quartz, judge my
+vow." They were never anyone's property, so no licence is needed for them.
+
+React and React DOM are dependencies with their own MIT licence. They are not part
+of this repository.
+
+Reuse is welcome, including in commercial work. Keep the copyright line. A link
+back is a courtesy, not a condition.
 
 ## Glossary
 
@@ -862,7 +893,8 @@ open an issue and ask.
   reached is three stars, a near miss is two, anything else is one.
 - **XP and level** — experience from finished runs and lessons. 300 XP is one
   level.
-- **Streak** — consecutive days with at least one finished run.
+- **Streak** — consecutive days with at least one finished run. A day saved by
+  the freeze counts as a day.
 - **Baseline** — the short measured passage in setup that becomes the plan's
   starting score. It is a result, but not a lesson or a benchmark test.
 - **Smart review** — a generated drill from the keys with the worst accuracy and
@@ -876,7 +908,7 @@ open an issue and ask.
   down.
 - **Headroom** — the distance between the measured size and the limit. A feature
   trims before it adds.
-- **Store envelope** — the `{ "version": 2, "data": { ... } }` wrapper around the
+- **Store envelope** — the `{ "version": 3, "data": { ... } }` wrapper around the
   saved course. It is what makes migration and the read-only mode possible.
 - **Read-only store** — a document written by a newer Keyflow. It is parsed for
   display, never overwritten, and the app shows one update card.

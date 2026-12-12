@@ -2,11 +2,13 @@ import { IconFlame } from '../../components/Icons'
 import { LESSONS } from '../../data/course'
 import { activityStreak, levelInfo, todayActivity, totalXp } from '../../lib/progress'
 import type { Store } from '../../lib/storage'
+import { useLocale } from '../../lib/useLocale'
 
 interface CourseDashboardProps {
   store: Store
   totalCompleted: number
   completedInTrack: number
+  onDaily: () => void
 }
 
 /** Level, streak, daily goal and course progress for the active track. */
@@ -14,10 +16,12 @@ export function CourseDashboard({
   store,
   totalCompleted,
   completedInTrack,
+  onDaily,
 }: CourseDashboardProps) {
+  const { t } = useLocale()
   const xp = totalXp(store.activity)
   const level = levelInfo(xp)
-  const streak = activityStreak(store.activity)
+  const streak = activityStreak(store.activity, store.freeze)
   const goal = store.profile?.dailyGoal ?? 10
   const today = todayActivity(store.activity)
   const goalPct = Math.min(100, (today.minutes / goal) * 100)
@@ -29,6 +33,7 @@ export function CourseDashboard({
         : String(Math.round(today.minutes))
 
   return (
+    <>
     <div className="course-dash">
       <div className="card dash-card">
         <span className="dash-label">level</span>
@@ -44,7 +49,7 @@ export function CourseDashboard({
         <span className="dash-note">{xp} xp earned</span>
       </div>
 
-      <div className="card dash-card">
+      <div className="card dash-card" title={store.freeze ? undefined : t('dash.freezeReady')}>
         <span className="dash-label">streak</span>
         <div className="dash-streak">
           <IconFlame size={22} />
@@ -52,11 +57,13 @@ export function CourseDashboard({
           <span>{streak === 1 ? 'day' : 'days'}</span>
         </div>
         <span className="dash-note">
-          {streak > 1
-            ? 'Keep the chain alive.'
-            : streak === 1
-              ? 'Started today. Tomorrow makes two.'
-              : 'One lesson starts the chain.'}
+          {store.freeze
+            ? t('dash.freezeUsed')
+            : streak > 1
+              ? 'Keep the chain alive.'
+              : streak === 1
+                ? 'Started today. Tomorrow makes two.'
+                : 'One lesson starts the chain.'}
         </span>
       </div>
 
@@ -96,5 +103,11 @@ export function CourseDashboard({
         <span className="dash-note">{completedInTrack} done in this track</span>
       </div>
     </div>
+
+    <button type="button" className="start-here" onClick={onDaily}>
+      <span className="start-here-label">{t('dash.daily')}</span>
+      <span className="start-here-main">{t('dash.dailyMain')}</span>
+    </button>
+    </>
   )
 }
