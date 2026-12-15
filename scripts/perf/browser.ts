@@ -139,10 +139,14 @@ export class Cdp {
   async evaluate<T>(expression: string): Promise<T> {
     const response = await this.send<{
       result?: { value?: T }
-      exceptionDetails?: { text?: string }
+      exceptionDetails?: { text?: string; exception?: { description?: string } }
     }>('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })
     if (response.exceptionDetails) {
-      throw new Error(`page evaluation failed: ${response.exceptionDetails.text ?? 'unknown'}`)
+      const detail =
+        response.exceptionDetails.exception?.description ?? response.exceptionDetails.text
+      throw new Error(
+        `page evaluation failed: ${detail ?? 'unknown'}\n  expression: ${expression.slice(0, 300)}`,
+      )
     }
     return response.result?.value as T
   }

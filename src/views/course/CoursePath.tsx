@@ -9,17 +9,17 @@ import {
 } from '../../components/Icons'
 import { Stars } from '../../components/Stars'
 import { TRACKS, trackLessons } from '../../data/course'
-import type { Lesson, Track } from '../../data/course'
+import type { LessonInput, LessonMeta, Track } from '../../data/course'
 import { buildDrill, weakKeyList } from '../../lib/drill'
 import type { Store } from '../../lib/storage'
 
 interface CoursePathProps {
   store: Store
   track: Track
-  passed: (lesson: Lesson) => boolean
+  passed: (lesson: LessonMeta) => boolean
   completedInTrack: number
   onTrackChange: (track: Track) => void
-  onStart: (lesson: Lesson) => void
+  onStart: (lesson: LessonInput) => void
   warmLesson: () => void
 }
 

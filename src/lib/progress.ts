@@ -1,4 +1,4 @@
-import type { Lesson } from '../data/course'
+import type { LessonMeta } from '../data/course'
 import { dayKey } from './format'
 import type { Activity } from './storage'
 import type { TestResult } from './types'
@@ -63,7 +63,23 @@ export function settleFreeze(
   return !has(now - DAY_MS) && has(now - 2 * DAY_MS) ? dayKey(now - DAY_MS) : null
 }
 
-export function gradeLesson(result: TestResult, lesson: Lesson) {
+/** The course pass: two stars unlock the next lesson. */
+export const PASS_STARS = 2
+
+/** True when a lesson's best run reaches the course pass. */
+export function passedStars(stars: number | undefined): boolean {
+  return (stars ?? 0) >= PASS_STARS
+}
+
+/** True when the stored best run for a lesson reaches the course pass. */
+export function lessonPassed(
+  store: { lessons: Record<string, { stars?: number } | undefined> },
+  id: string,
+): boolean {
+  return passedStars(store.lessons[id]?.stars)
+}
+
+export function gradeLesson(result: TestResult, lesson: LessonMeta) {
   const fast = result.wpm >= lesson.targetWpm
   const clean = result.accuracy >= lesson.targetAccuracy
   const stars = fast && clean ? 3 : result.accuracy >= 95 && result.wpm >= lesson.targetWpm * 0.8 ? 2 : 1

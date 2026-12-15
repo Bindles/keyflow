@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import { LESSONS, TRACKS, trackLessons } from '../src/data/course'
+import { LESSON_TEXT } from '../src/data/lessonText'
 import { createMusicEngine, musicBarCount } from '../src/fun/audio'
 import { judgeKeyInput, type RhythmStats } from '../src/fun/rhythm'
 import {
@@ -12,13 +13,15 @@ import {
 } from '../src/fun/scoring'
 import { LANE_INDEX, LANES, SONGS, buildChart, type Song } from '../src/fun/songs'
 import { buildDrill, dailyDrill } from '../src/lib/drill'
+import { RESET_PATH, pathProgress, stepDone } from '../src/data/path'
+import { STRICT_DRILL, benchSnippet } from '../src/data/snippets'
 import { MAX_BACKUP_BYTES, encodeBackup, parseBackup } from '../src/lib/backup'
 import { fingerForChar } from '../src/lib/fingers'
 import { dayKey, isTestRun } from '../src/lib/format'
 import { EN, LOCALES, isLocale, resolveLocale, translate } from '../src/lib/i18n'
 import { dictionary as es } from '../src/locales/es'
 import { dictionary as de } from '../src/locales/de'
-import { activityStreak, gradeLesson, levelInfo, settleFreeze } from '../src/lib/progress'
+import { PASS_STARS, activityStreak, gradeLesson, lessonPassed, levelInfo, settleFreeze } from '../src/lib/progress'
 import { resultMetrics, resultTimeline } from '../src/lib/results'
 import {
   STORE_VERSION,
@@ -29,7 +32,9 @@ import {
   isArcadeBest,
   parseDocument,
 } from '../src/lib/storage'
+import { shiftSideForChar } from '../src/lib/fingers'
 import { backspace, canSkipIndent, createSession, typeChar } from '../src/lib/typing'
+import type { Store } from '../src/lib/storage'
 import type { TestResult } from '../src/lib/types'
 import { checkSiteLinks } from './site-links'
 
@@ -40,30 +45,34 @@ const ids = new Set<string>()
 let chars = 0
 
 for (const lesson of LESSONS) {
-  chars += lesson.text.length
+  const text = LESSON_TEXT[lesson.id] ?? ''
+  chars += text.length
   if (ids.has(lesson.id)) issues.push(`duplicate lesson id ${lesson.id}`)
   ids.add(lesson.id)
-  if (!lesson.text.trim()) issues.push(`${lesson.id}: empty text`)
+  if (!text.trim()) issues.push(`${lesson.id}: empty text`)
   if (lesson.focus.length === 0) issues.push(`${lesson.id}: no focus keys`)
   if (lesson.targetAccuracy < 90 || lesson.targetAccuracy > 100) {
     issues.push(`${lesson.id}: odd accuracy target`)
   }
   for (const label of lesson.focus) {
     if (skipFocus.has(label)) continue
-    if (!lesson.text.includes(label)) {
+    if (!text.includes(label)) {
       issues.push(`${lesson.id}: focus ${JSON.stringify(label)} is absent from the text`)
     }
     if (!fingerForChar(label)) {
       issues.push(`${lesson.id}: focus ${JSON.stringify(label)} has no finger`)
     }
   }
-  for (const char of lesson.text) {
+  for (const char of text) {
     if (char === '\n') continue
     if (char.charCodeAt(0) < 32 || char.charCodeAt(0) > 126) {
       issues.push(`${lesson.id}: non-ascii ${JSON.stringify(char)}`)
     }
     if (!fingerForChar(char)) issues.push(`${lesson.id}: unmapped ${JSON.stringify(char)}`)
   }
+}
+for (const id of Object.keys(LESSON_TEXT)) {
+  if (!LESSONS.some((lesson) => lesson.id === id)) issues.push(`lesson text has no lesson: ${id}`)
 }
 
 for (const track of TRACKS) {
@@ -98,6 +107,106 @@ if (session.maxCombo !== 2) {
   issues.push(`backspace did not reset combo: maxCombo ${session.maxCombo}, expected 2`)
 }
 
+// K-42: the strict drill must reject a wrong key and a wrong Shift side, hold
+// the cursor on each miss, and then finish on its real text.
+let strict = createSession(STRICT_DRILL)
+if (!STRICT_DRILL.strict) issues.push('the strict drill is not marked strict')
+strict = typeChar(strict, 'x', 10)
+if (strict.pos !== 0 || strict.wrongKeys !== 1) issues.push('strict drill took a wrong key')
+strict = typeChar(strict, 'a', 20)
+if (strict.pos !== 1) issues.push('strict drill rejected a correct key')
+strict = typeChar(strict, 'A', 30, 'left')
+if (strict.pos !== 1 || strict.wrongKeys !== 2) issues.push('strict drill took the wrong Shift side')
+let reached = 1
+for (const char of STRICT_DRILL.code.slice(1)) {
+  strict = typeChar(strict, char, 40, shiftSideForChar(char))
+  reached++
+  if (strict.pos !== reached) {
+    issues.push(`strict drill stuck at character ${reached}`)
+    break
+  }
+}
+if (strict.phase !== 'done' || strict.wrongKeys !== 2 || strict.result?.errors !== 2) {
+  issues.push('strict drill did not finish after the two misses')
+}
+if (shiftSideForChar('A') !== 'right' || shiftSideForChar('J') !== 'left') {
+  issues.push('strict Shift side map is wrong')
+}
+let loose = createSession({ id: 'loose', lang: 'drill', title: 'loose', code: 'ab' })
+loose = typeChar(loose, 'x', 10)
+if (loose.pos !== 1) issues.push('a normal run no longer advances on a wrong key')
+
+// K-43: every reset-path card points at real lessons or the real drill titles,
+// and its status comes only from stored lessons and runs.
+const pathLessons = new Set(LESSONS.map((lesson) => lesson.id))
+for (const step of RESET_PATH) {
+  if (!step.lessonIds?.length && !step.drill) issues.push(`${step.id}: card has no task`)
+  for (const id of step.lessonIds ?? []) {
+    if (!pathLessons.has(id)) issues.push(`${step.id}: unknown lesson ${id}`)
+  }
+}
+const emptyStore: Store = {
+  results: [],
+  keys: {},
+  lessons: {},
+  profile: null,
+  activity: [],
+  arcade: {},
+  freeze: null,
+}
+const pathStart = pathProgress(emptyStore)
+if (pathStart.done !== 0 || pathStart.next?.id !== RESET_PATH[0].id) {
+  issues.push('reset path does not start at its first card')
+}
+const pathRun = (snippet: string) =>
+  ({
+    id: snippet,
+    at: 1,
+    lang: 'drill',
+    snippet,
+    wpm: 40,
+    raw: 40,
+    accuracy: 100,
+    consistency: 100,
+    seconds: 60,
+    chars: 20,
+    errors: 0,
+  }) as TestResult
+const strictStep = RESET_PATH.find((step) => step.drill === 'strict')
+const benchStep = RESET_PATH.find((step) => step.drill === 'bench')
+const dailyStep = RESET_PATH.find((step) => step.drill === 'daily')
+if (!strictStep || !benchStep || !dailyStep) issues.push('reset path lost a test card')
+if (
+  !strictStep ||
+  !stepDone(strictStep, { ...emptyStore, results: [pathRun(STRICT_DRILL.title)] })
+) {
+  issues.push('a strict run does not clear its reset-path card')
+}
+if (
+  !benchStep ||
+  !stepDone(benchStep, { ...emptyStore, results: [pathRun(benchSnippet().title)] })
+) {
+  issues.push('a bench run does not clear its reset-path card')
+}
+if (
+  !dailyStep ||
+  !stepDone(dailyStep, { ...emptyStore, results: [pathRun(dailyDrill({}).title)] })
+) {
+  issues.push('a daily drill does not clear its reset-path card')
+}
+const lessonProgress = (stars: number) => ({
+  ...emptyStore,
+  lessons: { 'home-base': { stars, bestWpm: 20, bestAccuracy: 99, attempts: 1, lastAt: 1 } },
+})
+const oneStar = pathProgress(lessonProgress(1))
+if (oneStar.done !== 0 || oneStar.next?.id !== RESET_PATH[0].id) {
+  issues.push('a one-star lesson cleared its reset-path card; the course pass is two stars')
+}
+const twoStars = pathProgress(lessonProgress(2))
+if (twoStars.done !== 1 || twoStars.next?.id !== RESET_PATH[1].id) {
+  issues.push('a two-star lesson did not clear only its own reset-path card')
+}
+
 if (dayKey(new Date(2026, 11, 3).getTime()) !== '2026-12-03') {
   issues.push('dayKey does not use a padded calendar month')
 }
@@ -111,8 +220,16 @@ const lesson = LESSONS[0]
 if (gradeLesson(fakeResult(50, 94), lesson).stars !== 1) {
   issues.push('94% accuracy should not pass a lesson')
 }
-if (gradeLesson(fakeResult(lesson.targetWpm * 0.8, 96), lesson).stars !== 2) {
-  issues.push('a clean 80% target run should be two stars')
+if (PASS_STARS !== 2) issues.push('the course pass moved away from two stars')
+const passStore = (stars: number) => ({ lessons: { 'home-base': { stars } } })
+if (!lessonPassed(passStore(PASS_STARS), 'home-base')) {
+  issues.push('the shared lesson pass rejects the course pass')
+}
+if (lessonPassed(passStore(PASS_STARS - 1), 'home-base')) {
+  issues.push('the shared lesson pass accepts a run below the course pass')
+}
+if (gradeLesson(fakeResult(lesson.targetWpm * 0.8, 96), lesson).stars !== PASS_STARS) {
+  issues.push('a clean 80% target run should reach the course pass')
 }
 if (gradeLesson(fakeResult(lesson.targetWpm, lesson.targetAccuracy), lesson).stars !== 3) {
   issues.push('a target run should be three stars')
@@ -125,6 +242,15 @@ if (daily.limitMs !== 60_000) issues.push('the daily drill is not limited to 60 
 if (daily.lang !== 'drill' || daily.code.length < 120) {
   issues.push('the daily drill did not build a usable set')
 }
+
+// The two-minute bench must be long enough for a fast run and always the same.
+const bench = benchSnippet()
+if (bench.limitMs !== 120_000) issues.push('the bench is not limited to two minutes')
+if (bench.code.length < 1_500) {
+  issues.push(`the bench is too short for a fast run: ${bench.code.length} characters`)
+}
+if (!/[{}();[\]]/.test(bench.code)) issues.push('the bench has no code symbols')
+if (benchSnippet().code !== bench.code) issues.push('the bench code is not stable')
 if (!daily.focus?.length || daily.focus[0] !== 'q') {
   issues.push('the daily drill did not start from the weakest key')
 }

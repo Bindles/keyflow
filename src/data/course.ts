@@ -1,16 +1,19 @@
 export type Track = 'foundations' | 'everyday' | 'code'
 
-export interface Lesson {
+export interface LessonMeta {
   id: string
   track: Track
   title: string
   subtitle: string
   tip: string
   focus: string[]
-  text: string
   targetWpm: number
   targetAccuracy: number
 }
+export interface Lesson extends LessonMeta {
+  text: string
+}
+export type LessonInput = LessonMeta & { text?: string }
 
 export const TRACKS: {
   id: Track
@@ -42,9 +45,7 @@ export const TRACKS: {
   },
 ]
 
-const lines = (...rows: string[]) => rows.join('\n')
-
-export const LESSONS: Lesson[] = [
+export const LESSONS: LessonMeta[] = [
   {
     id: 'home-base',
     track: 'foundations',
@@ -54,11 +55,6 @@ export const LESSONS: Lesson[] = [
     focus: ['f', 'j', 'space'],
     targetWpm: 15,
     targetAccuracy: 98,
-    text: lines(
-      'fff jjj fj jf fjf jfj fff jjj fj jf',
-      'f j f j ff jj ff jj fjj jff fj fj',
-      'jf jf jf ff jj ff jj f j f j',
-    ),
   },
   {
     id: 'home-row',
@@ -69,11 +65,6 @@ export const LESSONS: Lesson[] = [
     focus: ['a', 's', 'd', 'f', 'j', 'k', 'l', ';'],
     targetWpm: 18,
     targetAccuracy: 98,
-    text: lines(
-      'asdf jkl; asdf jkl; aa ss dd ff gg hh jj kk ll ;;',
-      'fdsa ;lkj fdsa ;lkj as df gh jk l;',
-      'a s d f g h j k l ; a s d f g h j k l ;',
-    ),
   },
   {
     id: 'home-words',
@@ -84,10 +75,6 @@ export const LESSONS: Lesson[] = [
     focus: ['a', 's', 'd', 'f', 'g', 'h', 'l'],
     targetWpm: 20,
     targetAccuracy: 98,
-    text: lines(
-      'a sad lad had a flask; all lads fall; dad had a salad;',
-      'a glad lass asks; half a glass; add a dash; a fad; a gaff',
-    ),
   },
   {
     id: 'top-row',
@@ -98,10 +85,6 @@ export const LESSONS: Lesson[] = [
     focus: ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
     targetWpm: 18,
     targetAccuracy: 98,
-    text: lines(
-      'qq ww ee rr tt yy uu ii oo pp qq ww ee rr tt yy uu ii oo pp',
-      'we rip up your quiet type; prior output; pretty quiet troop',
-    ),
   },
   {
     id: 'top-words',
@@ -112,10 +95,6 @@ export const LESSONS: Lesson[] = [
     focus: ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
     targetWpm: 22,
     targetAccuracy: 98,
-    text: lines(
-      'we were quiet; our type is pure; you write it; we require power;',
-      'pretty quiet people write poetry; your output is up',
-    ),
   },
   {
     id: 'bottom-row',
@@ -126,10 +105,6 @@ export const LESSONS: Lesson[] = [
     focus: ['z', 'x', 'c', 'v', 'b', 'n', 'm'],
     targetWpm: 18,
     targetAccuracy: 98,
-    text: lines(
-      'zz xx cc vv bb nn mm zz xx cc vv bb nn mm',
-      'zebra, convex, vibrant, combine, maximum, vacancy, begin',
-    ),
   },
   {
     id: 'bottom-words',
@@ -140,10 +115,6 @@ export const LESSONS: Lesson[] = [
     focus: ['z', 'x', 'c', 'v', 'b', 'n', 'm'],
     targetWpm: 24,
     targetAccuracy: 98,
-    text: lines(
-      'the zoom call begins at five; mix the vibrant colors;',
-      'a convex box; a maximum of ten; cabinets and candles',
-    ),
   },
   {
     id: 'capitals',
@@ -154,10 +125,6 @@ export const LESSONS: Lesson[] = [
     focus: ['shift', 'a', 'p', 'g'],
     targetWpm: 22,
     targetAccuracy: 98,
-    text: lines(
-      'Paris, London, Berlin, Tokyo. Ada Lovelace wrote the first code.',
-      'Grace Hopper built compilers. Always start strong.',
-    ),
   },
   {
     id: 'alphabet',
@@ -168,11 +135,6 @@ export const LESSONS: Lesson[] = [
     focus: ['a', 's', 'd', 'f', 'j', 'k', 'l'],
     targetWpm: 25,
     targetAccuracy: 98,
-    text: lines(
-      'The quick brown fox jumps over the lazy dog.',
-      'Pack my box with five dozen liquor jugs.',
-      'Sphinx of black quartz, judge my vow.',
-    ),
   },
   {
     id: 'punctuation',
@@ -183,10 +145,6 @@ export const LESSONS: Lesson[] = [
     focus: ['.', ',', '?', '!', ';', ':'],
     targetWpm: 22,
     targetAccuracy: 98,
-    text: lines(
-      'Wait, really? Yes. Type it again, slowly; then speed comes.',
-      'Ask why, not how! Keep going: clean strokes, calm mind.',
-    ),
   },
   {
     id: 'numbers',
@@ -197,10 +155,6 @@ export const LESSONS: Lesson[] = [
     focus: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'],
     targetWpm: 20,
     targetAccuracy: 98,
-    text: lines(
-      '2026, 42, 3.14, 1 800 555 0199. Order 12, ship 5, paid 250.',
-      'Call at 9:30; the invoice is 0042; fit 8 boxes in row 7.',
-    ),
   },
   {
     id: 'symbols',
@@ -211,10 +165,6 @@ export const LESSONS: Lesson[] = [
     focus: ['@', '%', '$', '#', '+', '&', '!'],
     targetWpm: 20,
     targetAccuracy: 98,
-    text: lines(
-      'user@email.com; 50% off; $19.99; #1 pick!',
-      '(a + b) = c; x < 10 && y > 2; [key: value]',
-    ),
   },
   {
     id: 'common-words',
@@ -225,11 +175,6 @@ export const LESSONS: Lesson[] = [
     focus: ['e', 't', 'a', 'o', 'i'],
     targetWpm: 35,
     targetAccuracy: 98,
-    text: lines(
-      'the be to of and a in that have it for not on with he as you do at',
-      'this but his by from they we say her she or an will my one all would',
-      'there their what so up out if about who get which go me when make',
-    ),
   },
   {
     id: 'email',
@@ -240,15 +185,6 @@ export const LESSONS: Lesson[] = [
     focus: ['shift', '.', ',', 'enter'],
     targetWpm: 30,
     targetAccuracy: 98,
-    text: lines(
-      'Hi Sam,',
-      '',
-      'Thanks for the update. I will review the draft this afternoon and send',
-      'notes by 5pm. If anything blocks the release, call me.',
-      '',
-      'Best,',
-      'Alex',
-    ),
   },
   {
     id: 'chat',
@@ -259,10 +195,6 @@ export const LESSONS: Lesson[] = [
     focus: ["'", '?', ',', '.'],
     targetWpm: 32,
     targetAccuracy: 98,
-    text: lines(
-      "hey, are you around? running 5 min late. grab a coffee after standup?",
-      "see you soon! bring the notes, and don't forget the demo link.",
-    ),
   },
   {
     id: 'money',
@@ -273,10 +205,6 @@ export const LESSONS: Lesson[] = [
     focus: ['$', ',', '.', '-', '%'],
     targetWpm: 25,
     targetAccuracy: 98,
-    text: lines(
-      '$1,250.50, 18% APR, 3 x 24 = 72, invoice #0042, due 2026-12-15.',
-      'Budget: $4,800; spent: $3,275.25; left: $1,524.75.',
-    ),
   },
   {
     id: 'paragraph',
@@ -287,11 +215,6 @@ export const LESSONS: Lesson[] = [
     focus: ['space', '.', ','],
     targetWpm: 35,
     targetAccuracy: 98,
-    text: lines(
-      'Speed is a side effect of accuracy. Type each word cleanly, let your',
-      'hands return to the home row, and never race a sentence you cannot',
-      'finish. The rhythm arrives once the movement stops being a decision.',
-    ),
   },
   {
     id: 'brackets',
@@ -302,11 +225,6 @@ export const LESSONS: Lesson[] = [
     focus: ['(', ')', '[', ']', '{', '}'],
     targetWpm: 25,
     targetAccuracy: 98,
-    text: lines(
-      'fn(a, [b, c]) { return { x: (1 + 2) } }',
-      'const list = [1, 2, 3]; const map = { a: 1, b: 2 };',
-      'if (check(items[0])) { run({ id, name }) }',
-    ),
   },
   {
     id: 'operators',
@@ -317,11 +235,6 @@ export const LESSONS: Lesson[] = [
     focus: ['=', '+', '-', '*', '/', '!', '>', '<'],
     targetWpm: 25,
     targetAccuracy: 98,
-    text: lines(
-      'const total = price * qty + tax;',
-      'if (a !== b && c >= 10 && d < 5) { ok = !done }',
-      'count += 1; score -= 2; ratio = a / b; rest = a % b;',
-    ),
   },
   {
     id: 'camel',
@@ -332,10 +245,6 @@ export const LESSONS: Lesson[] = [
     focus: ['shift', 'a', 'e', 'o'],
     targetWpm: 28,
     targetAccuracy: 98,
-    text: lines(
-      'getUserName, setUserId, isReady, hasAccess, parseJSON,',
-      'loadUserProfile, updateLastSeen, maxRetryCount, apiBaseUrl',
-    ),
   },
   {
     id: 'snake',
@@ -346,10 +255,6 @@ export const LESSONS: Lesson[] = [
     focus: ['_', 'a', 'e', 'i'],
     targetWpm: 28,
     targetAccuracy: 98,
-    text: lines(
-      'user_id, created_at, get_user_name, is_active, max_retries,',
-      'api_base_url, total_score, last_seen_at, build_version',
-    ),
   },
   {
     id: 'strings',
@@ -360,11 +265,6 @@ export const LESSONS: Lesson[] = [
     focus: ["'", '"', '=', ';'],
     targetWpm: 25,
     targetAccuracy: 98,
-    text: lines(
-      'const msg = "hello"; const path = "src/app.tsx";',
-      'console.log(user.name + " is ready");',
-      "const note = 'keep it simple';",
-    ),
   },
   {
     id: 'calls',
@@ -375,12 +275,6 @@ export const LESSONS: Lesson[] = [
     focus: [',', '(', ')', '.', '=', '>'],
     targetWpm: 25,
     targetAccuracy: 98,
-    text: lines(
-      'fetch(url, { method: "POST" })',
-      '  .then((res) => res.json())',
-      '  .catch((err) => console.error(err));',
-      'run(task, { retries: 3, quiet: true });',
-    ),
   },
   {
     id: 'js-flow',
@@ -391,11 +285,6 @@ export const LESSONS: Lesson[] = [
     focus: ['(', ')', '=', '>', '.'],
     targetWpm: 25,
     targetAccuracy: 98,
-    text: lines(
-      'const top = items.filter(Boolean).map((item) => item.score).sort((a, b) => b - a);',
-      'const ids = new Set(rows.map((row) => row.id));',
-      'export const sum = (list) => list.reduce((a, b) => a + b, 0);',
-    ),
   },
   {
     id: 'types',
@@ -406,11 +295,6 @@ export const LESSONS: Lesson[] = [
     focus: [':', '|', ';', '{', '}'],
     targetWpm: 25,
     targetAccuracy: 98,
-    text: lines(
-      'type User = { id: string; name: string; active: boolean };',
-      'const user: User = { id, name, active: true };',
-      'function find(id: string): User | null { return null }',
-    ),
   },
   {
     id: 'json',
@@ -421,14 +305,6 @@ export const LESSONS: Lesson[] = [
     focus: ['{', '}', '"', ':', ','],
     targetWpm: 22,
     targetAccuracy: 98,
-    text: lines(
-      '{',
-      '  "name": "keyflow",',
-      '  "version": "1.0.0",',
-      '  "private": true,',
-      '  "scripts": { "dev": "vite", "build": "tsc && vite build" }',
-      '}',
-    ),
   },
   {
     id: 'shell',
@@ -439,10 +315,6 @@ export const LESSONS: Lesson[] = [
     focus: ['-', '.', ';', ':', '"'],
     targetWpm: 25,
     targetAccuracy: 98,
-    text: lines(
-      'git status; git add .; git commit -m "fix: null check";',
-      'npm run build; ls -la; cd src; cat package.json',
-    ),
   },
   {
     id: 'sql',
@@ -453,11 +325,6 @@ export const LESSONS: Lesson[] = [
     focus: ['=', "'", ',', '_'],
     targetWpm: 25,
     targetAccuracy: 98,
-    text: lines(
-      'SELECT id, name FROM users WHERE active = 1',
-      'ORDER BY created_at DESC LIMIT 10;',
-      "UPDATE users SET active = 0 WHERE last_seen_at < '2026-01-01';",
-    ),
   },
   {
     id: 'css',
@@ -468,11 +335,6 @@ export const LESSONS: Lesson[] = [
     focus: ['{', '}', ':', ';', '-'],
     targetWpm: 25,
     targetAccuracy: 98,
-    text: lines(
-      '.card { display: flex; gap: 12px; padding: 16px; }',
-      '@media (max-width: 700px) { .card { flex-direction: column; } }',
-      '.btn:hover { background: #c8f65d; color: #0a0c07; }',
-    ),
   },
   {
     id: 'home-mastery',
@@ -483,12 +345,6 @@ export const LESSONS: Lesson[] = [
     focus: ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'space', ';'],
     targetWpm: 28,
     targetAccuracy: 98,
-    text: lines(
-      'a sad lad had a salad; dad had a flask; all lads fall; a glad lass asks;',
-      'half a glass; add a dash; a fad; a gaff; flash a flag; a lad shall ask;',
-      'dad shall add a dash; a lad had a glass; all lads add a salad; a jag;',
-      'a gaff; a half glass; dad asks a lad; a lass had a flag; a fad;',
-    ),
   },
   {
     id: 'row-mix',
@@ -499,12 +355,6 @@ export const LESSONS: Lesson[] = [
     focus: ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', 'z', 'x', 'c', 'v', 'b', 'n', 'm'],
     targetWpm: 32,
     targetAccuracy: 98,
-    text: lines(
-      'The quick brown fox jumps over the lazy dog while the calm river runs',
-      'past the old mill. Pack my box with five dozen liquor jugs, then walk',
-      'back to the quiet cabin before the storm arrives. A brave explorer',
-      'climbs the rocky path, checks the map, and keeps a steady pace.',
-    ),
   },
   {
     id: 'project-update',
@@ -515,19 +365,6 @@ export const LESSONS: Lesson[] = [
     focus: ['shift', '.', ',', 'enter'],
     targetWpm: 35,
     targetAccuracy: 98,
-    text: lines(
-      'Hi team,',
-      '',
-      'Quick update on the launch. The new checkout flow is in review and the',
-      'payment tests passed this morning. We still need copy for the empty',
-      'state and a final pass on the help article.',
-      '',
-      'If nothing blocks us, we ship Thursday at 10am. Please flag any risks',
-      'by Wednesday afternoon so we can adjust the plan.',
-      '',
-      'Thanks,',
-      'Maya',
-    ),
   },
   {
     id: 'meeting-notes',
@@ -538,17 +375,6 @@ export const LESSONS: Lesson[] = [
     focus: ['-', '.', ':', 'enter'],
     targetWpm: 38,
     targetAccuracy: 98,
-    text: lines(
-      'Notes from the planning session',
-      '',
-      '- Move the release to the 14th.',
-      '- Sam owns the migration checklist.',
-      '- Priya will draft the customer email.',
-      '- We need one more round of load tests.',
-      '',
-      'Next step: review the numbers on Friday and decide whether the new',
-      'pricing page ships with the release or the week after.',
-    ),
   },
   {
     id: 'story',
@@ -559,12 +385,6 @@ export const LESSONS: Lesson[] = [
     focus: ['space', '.', ','],
     targetWpm: 45,
     targetAccuracy: 98,
-    text: lines(
-      'The best typists do not look fast. Their hands move in small, quiet',
-      'circles, returning to the same eight keys after every reach. Speed',
-      'comes from deleting wasted motion, not from adding effort. Sit tall,',
-      'drop your shoulders, and let the sentence arrive one word at a time.',
-    ),
   },
   {
     id: 'component',
@@ -575,22 +395,6 @@ export const LESSONS: Lesson[] = [
     focus: ['<', '>', '{', '}', '(', ')', '/', '=', '"'],
     targetWpm: 35,
     targetAccuracy: 98,
-    text: lines(
-      'type Props = { title: string; items: string[] };',
-      '',
-      'export function List({ title, items }: Props) {',
-      '  return (',
-      '    <section className="list">',
-      '      <h2>{title}</h2>',
-      '      <ul>',
-      '        {items.map((item) => (',
-      '          <li key={item}>{item}</li>',
-      '        ))}',
-      '      </ul>',
-      '    </section>',
-      '  );',
-      '}',
-    ),
   },
   {
     id: 'debug',
@@ -601,17 +405,6 @@ export const LESSONS: Lesson[] = [
     focus: [':', '.', "'", '(', ')', '?', ';', '='],
     targetWpm: 40,
     targetAccuracy: 98,
-    text: lines(
-      "TypeError: Cannot read properties of undefined (reading 'id')",
-      '    at getUser (src/lib/user.ts:42:18)',
-      '    at handler (src/routes/user.ts:17:9)',
-      '',
-      'The response was empty, so data.user was undefined. Guard the access:',
-      '',
-      'const user = data?.user;',
-      'if (!user) return null;',
-      'return user.id;',
-    ),
   },
   {
     id: 'api',
@@ -622,15 +415,6 @@ export const LESSONS: Lesson[] = [
     focus: ['{', '}', '(', ')', ':', '=', '<', '>', '/'],
     targetWpm: 45,
     targetAccuracy: 98,
-    text: lines(
-      'type User = { id: string; name: string };',
-      '',
-      'export async function loadUser(id: string): Promise<User> {',
-      '  const res = await fetch("/api/users/" + id);',
-      '  if (!res.ok) throw new Error("failed: " + res.status);',
-      '  return (await res.json()) as User;',
-      '}',
-    ),
   },
   {
     id: 'caps-run',
@@ -641,12 +425,6 @@ export const LESSONS: Lesson[] = [
     focus: ['shift', 'a', 'g', 'h', 'l'],
     targetWpm: 30,
     targetAccuracy: 98,
-    text: lines(
-      'Every good sentence starts with a capital. Press Shift with the pinky',
-      'on the other hand, then return to the home row. Ada Lovelace, Grace',
-      'Hopper, and Katherine Johnson changed the field. Type their names',
-      'cleanly before you chase speed.',
-    ),
   },
   {
     id: 'punct-run',
@@ -657,12 +435,6 @@ export const LESSONS: Lesson[] = [
     focus: ['.', ',', '?', ':', ';'],
     targetWpm: 30,
     targetAccuracy: 98,
-    text: lines(
-      'Wait, really? Yes: clean text is faster text. Slow down on the comma;',
-      'hit the period with the ring finger, and keep the question mark light.',
-      'If a sentence needs three passes, the problem is the sentence, not',
-      'your hands.',
-    ),
   },
   {
     id: 'standup',
@@ -673,13 +445,6 @@ export const LESSONS: Lesson[] = [
     focus: ['.', ',', 'space'],
     targetWpm: 40,
     targetAccuracy: 98,
-    text: lines(
-      'Yesterday I finished the checkout tests and reviewed the migration plan.',
-      'Today I am wiring the new settings page and pairing with Sam on the API.',
-      'No blockers, though I could use a second pair of eyes on the error states',
-      'before we ship. I will post the branch link after lunch, and if the review',
-      'takes longer we can move the demo to Friday morning without losing a day.',
-    ),
   },
   {
     id: 'feedback',
@@ -690,13 +455,6 @@ export const LESSONS: Lesson[] = [
     focus: ['.', ',', 'space'],
     targetWpm: 42,
     targetAccuracy: 98,
-    text: lines(
-      'The draft is close. The opening is clear and the example does the work,',
-      'but the middle repeats the same point three times. I would cut the second',
-      'paragraph, move the pricing detail up, and end on the customer quote.',
-      'If you want a second opinion, Dana has seen this account before and can',
-      'check the numbers. One more pass and it is ready to send.',
-    ),
   },
   {
     id: 'travel',
@@ -707,13 +465,6 @@ export const LESSONS: Lesson[] = [
     focus: ['.', ',', ':', 'space'],
     targetWpm: 48,
     targetAccuracy: 98,
-    text: lines(
-      'Flight is at 7:40 on Monday, so I will leave for the airport at 5:15.',
-      'The hotel is two blocks from the station and check-in starts at 3pm.',
-      'I have a meeting at 10am on Tuesday and dinner with the team at 7.',
-      'If the train strike goes ahead, I will take the bus and text you the new',
-      'time. Please send the address for the dinner, and I will confirm the room.',
-    ),
   },
   {
     id: 'classes',
@@ -724,24 +475,6 @@ export const LESSONS: Lesson[] = [
     focus: ['{', '}', ':', ';', '=', '.'],
     targetWpm: 40,
     targetAccuracy: 98,
-    text: lines(
-      'class Counter {',
-      '  private total = 0;',
-      '',
-      '  add(value: number) {',
-      '    this.total += value;',
-      '    return this;',
-      '  }',
-      '',
-      '  get value() {',
-      '    return this.total;',
-      '  }',
-      '}',
-      '',
-      'const counter = new Counter();',
-      'counter.add(2).add(3);',
-      'console.log(counter.value);',
-    ),
   },
   {
     id: 'tests',
@@ -752,19 +485,6 @@ export const LESSONS: Lesson[] = [
     focus: ['(', ')', '{', '}', '"', ';', ','],
     targetWpm: 42,
     targetAccuracy: 98,
-    text: lines(
-      'import { add } from "./math";',
-      '',
-      'describe("add", () => {',
-      '  it("adds two numbers", () => {',
-      '    expect(add(2, 3)).toBe(5);',
-      '  });',
-      '',
-      '  it("handles negative values", () => {',
-      '    expect(add(-2, 3)).toBe(1);',
-      '  });',
-      '});',
-    ),
   },
   {
     id: 'review',
@@ -775,22 +495,14 @@ export const LESSONS: Lesson[] = [
     focus: ['.', ',', ':', 'space'],
     targetWpm: 45,
     targetAccuracy: 98,
-    text: lines(
-      'The logic is right, but the function does three things: it fetches,',
-      'it validates, and it writes. I would split validation into its own',
-      'helper so the happy path stays readable.',
-      '',
-      'Also, the error message hides the id. Include it in the log so the',
-      'next person can find the record without guessing.',
-    ),
   },
 ]
 
-export function trackLessons(track: Track): Lesson[] {
+export function trackLessons(track: Track): LessonMeta[] {
   return LESSONS.filter((lesson) => lesson.track === track)
 }
 
-export function nextLessonOf(lesson: Lesson): Lesson | undefined {
+export function nextLessonOf(lesson: LessonMeta): LessonMeta | undefined {
   const group = trackLessons(lesson.track)
   const index = group.findIndex((entry) => entry.id === lesson.id)
   return index >= 0 ? group[index + 1] : undefined

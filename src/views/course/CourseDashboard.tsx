@@ -104,7 +104,7 @@ export function CourseDashboard({
       </div>
     </div>
 
-    <button type="button" className="start-here" onClick={onDaily}>
+    <button type="button" className="start-here" onClick={onDaily} aria-keyshortcuts="Alt+0">
       <span className="start-here-label">{t('dash.daily')}</span>
       <span className="start-here-main">{t('dash.dailyMain')}</span>
     </button>

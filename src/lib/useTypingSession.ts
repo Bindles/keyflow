@@ -21,6 +21,7 @@ export function useTypingSession(initial: Snippet, onDone?: (session: Session) =
   const [now, setNow] = useState(() => performance.now())
   const [focused, setFocused] = useState(true)
   const surfaceRef = useRef<HTMLDivElement>(null)
+  const shiftSide = useRef<'left' | 'right' | null>(null)
   const doneRef = useRef<string | null>(null)
   const sessionRef = useRef(session)
   const onDoneRef = useRef(onDone)
@@ -73,6 +74,11 @@ export function useTypingSession(initial: Snippet, onDone?: (session: Session) =
     (event: ReactKeyboardEvent<HTMLDivElement>) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return
 
+      if (event.key === 'Shift') {
+        shiftSide.current =
+          event.code === 'ShiftLeft' ? 'left' : event.code === 'ShiftRight' ? 'right' : null
+        return
+      }
       if (event.key === 'Escape') {
         event.preventDefault()
         start(sessionRef.current.snippet)
@@ -94,16 +100,14 @@ export function useTypingSession(initial: Snippet, onDone?: (session: Session) =
         setSession((current) => backspace(current, time))
         return
       }
-      if (event.key === 'Enter') {
+      if (event.key === 'Enter' || event.key.length === 1) {
         event.preventDefault()
         setNow(time)
-        setSession((current) => typeChar(current, '\n', time))
-        return
-      }
-      if (event.key.length === 1) {
-        event.preventDefault()
-        setNow(time)
-        setSession((current) => typeChar(current, event.key, time))
+        // A released Shift key stays recorded, so only a held Shift counts.
+        const shift = event.shiftKey ? shiftSide.current : null
+        setSession((current) =>
+          typeChar(current, event.key === 'Enter' ? '\n' : event.key, time, shift),
+        )
       }
     },
     [start],

@@ -32,7 +32,7 @@ Copy-paste facts. Every number below is in the repository or on the live site.
 | Maker | bindles on GitHub |
 | Price | Free to use, no account |
 | Licence | MIT for the code, the lesson text and the interface copy |
-| Size | 150.0 kB gzip in total; 102.2 kB initial payload; 92.8 kB initial JS |
+| Size | 153.6 kB gzip in total; 97.2 kB initial payload; 87.8 kB initial JS |
 | Lessons | 45 across three tracks; 8,274 characters of practice text |
 | Languages | English, Spanish and German interface; the practice text is English |
 | Platform | A current browser and a physical keyboard |
@@ -267,10 +267,11 @@ pretending.
 
 **How big is it?**
 
-About 150.0 kB gzip for everything: 92.8 kB of initial JavaScript, 9.4 kB of
-initial CSS, 0.8 kB of HTML, and the rest in lazy chunks (including the Spanish
-and German interface dictionaries and the games). The exact table is in the
-README, and the guard fails the build if a limit is crossed.
+About 153.6 kB gzip for everything: 87.8 kB of initial JavaScript, 9.4 kB of
+initial CSS, 0.8 kB of HTML (97.2 kB initial in total), and the rest in lazy
+chunks (including the Spanish and German interface dictionaries, the games and
+the reset path). The exact
+table is in the README, and the guard fails the build if a limit is crossed.
 
 ## Answers to likely comments
 
@@ -470,9 +471,9 @@ two-step erase.
 
 Tech: React 19, Vite and TypeScript, and no other runtime dependency. Code and
 lesson text are MIT licensed. A guard script enforces gzip budgets on every
-shipped byte (150.0 kB total, 102.2 kB initial) and fails the build on a remote
-URL or a network API. An eight-step browser path types a real lesson with real
-key events, and passes in Chromium, Firefox and WebKit.
+shipped byte (153.6 kB total, 97.2 kB initial) and fails the build on a remote
+URL or a network API. A nine-step browser path types a real lesson with real
+key events; the first eight also passed in Chromium, Firefox and WebKit.
 
 One honest note: the host adds an anonymous page-view count to the HTML it
 serves. The app makes no request of its own after its files load. Serve the

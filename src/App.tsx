@@ -45,8 +45,11 @@ const NAV = [
 
 export default function App() {
   const [view, setView] = useState<View>('course')
-  const [drillIntent, setDrillIntent] = useState<'weak' | 'daily' | null>(null)
+  const [drillIntent, setDrillIntent] = useState<
+    'weak' | 'daily' | 'strict' | 'bench' | null
+  >(null)
   const [funEpoch, setFunEpoch] = useState(0)
+  const [courseEpoch, setCourseEpoch] = useState(0)
   const store = useStore()
   const storage = useStorageStatus()
   const { locale, t, setLocale, options } = useLocale()
@@ -63,6 +66,9 @@ export default function App() {
       // The active Fun tab means “back to the Fun hub”. Without a remount,
       // clicking it while inside a game would otherwise leave the game mounted.
       if (next === 'fun' && view === 'fun') setFunEpoch((epoch) => epoch + 1)
+      // The active Course tab means “back to the course home”, even when a
+      // lesson or the reset path is open inside it.
+      if (next === 'course' && view === 'course') setCourseEpoch((epoch) => epoch + 1)
       warm(next)
       setView(next)
     },
@@ -82,7 +88,7 @@ export default function App() {
   // One intent for both entry points: the weak-key drill from Progress and the
   // timed daily drill from the course home.
   const openDrill = useCallback(
-    (kind: 'weak' | 'daily' = 'weak') => {
+    (kind: 'weak' | 'daily' | 'strict' | 'bench' = 'weak') => {
       setDrillIntent(kind)
       navigate('type')
     },
@@ -90,6 +96,37 @@ export default function App() {
   )
 
   const consumeIntent = useCallback(() => setDrillIntent(null), [])
+
+  // Keyboard-first navigation: Alt+1..5 switch views, Alt+0 starts the daily
+  // drill. Alt keeps the digits out of the typing surface, whose handler
+  // ignores modifier combinations.
+  useEffect(() => {
+    const onShortcut = (event: KeyboardEvent) => {
+      if (
+        !event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        event.isComposing ||
+        storage.readOnly
+      ) {
+        return
+      }
+      const target = event.target instanceof HTMLElement ? event.target : null
+      if (target?.closest('input, select, textarea, [contenteditable="true"]')) return
+      if (event.key === '0') {
+        event.preventDefault()
+        openDrill('daily')
+        return
+      }
+      const index = Number(event.key)
+      if (index < 1 || index > NAV.length) return
+      event.preventDefault()
+      navigate(NAV[index - 1].id)
+    }
+    window.addEventListener('keydown', onShortcut)
+    return () => window.removeEventListener('keydown', onShortcut)
+  }, [navigate, openDrill, storage.readOnly])
 
   return (
     <div className="app">
@@ -112,12 +149,13 @@ export default function App() {
         </button>
 
         <nav className="nav" aria-label={t('nav.label')}>
-          {NAV.map(({ id, label, Icon }) => (
+          {NAV.map(({ id, label, Icon }, index) => (
             <button
               key={id}
               type="button"
               className={view === id ? 'nav-btn active' : 'nav-btn'}
               aria-current={view === id ? 'page' : undefined}
+              aria-keyshortcuts={`Alt+${index + 1}`}
               disabled={storage.readOnly}
               onMouseEnter={() => warm(id)}
               onFocus={() => warm(id)}
@@ -180,7 +218,13 @@ export default function App() {
         ) : (
           <ErrorBoundary>
             <Suspense fallback={<LoadingView label={t('view.loading')} />}>
-              {view === 'course' && <CourseView onDaily={() => openDrill('daily')} />}
+              {view === 'course' && (
+                <CourseView
+                  key={courseEpoch}
+                  onDaily={() => openDrill('daily')}
+                  onDrill={openDrill}
+                />
+              )}
               {view === 'fun' && <FunView key={funEpoch} onNavigate={navigate} />}
               {view === 'type' && (
                 <TypeView
@@ -200,7 +244,9 @@ export default function App() {
         <div className="foot-inner">
           <span>{t('foot.data')}</span>
           <span className="foot-hint">
-            <kbd>esc</kbd> {t('run.hintRestarts')} · <kbd>tab</kbd> {t('run.hintTabSkips')}
+            <kbd>alt</kbd>+<kbd>1–5</kbd> {t('run.hintViews')} · <kbd>alt</kbd>+<kbd>0</kbd>{' '}
+            {t('run.hintDaily')} · <kbd>esc</kbd> {t('run.hintRestarts')} · <kbd>tab</kbd>{' '}
+            {t('run.hintTabSkips')}
           </span>
         </div>
       </footer>

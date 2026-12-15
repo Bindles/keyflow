@@ -8,6 +8,8 @@ export interface Snippet {
   focus?: string[]
   /** Timed sets stop at this many milliseconds instead of the last character. */
   limitMs?: number
+  /** A strict drill holds the cursor on a miss and checks the Shift side. */
+  strict?: boolean
 }
 
 export const LANGS: { id: Exclude<Lang, 'drill' | 'baseline'>; label: string }[] = [
@@ -236,6 +238,43 @@ export const SNIPPETS: Snippet[] = [
     ),
   },
 ]
+
+/**
+ * A long, fixed code set for the two-minute bench. It reuses the snippets above
+ * so a fast run has enough text and every bench starts from the same code.
+ */
+export function benchSnippet(): Snippet {
+  const ids = [
+    'ts-debounce',
+    'ts-memoize',
+    'rs-counter',
+    'go-health',
+    'sql-index',
+    'py-config',
+    'js-pool',
+  ]
+  return {
+    id: 'bench-2min',
+    lang: 'typescript',
+    title: 'two-minute code bench',
+    code: ids
+      .map((id) => SNIPPETS.find((snippet) => snippet.id === id)?.code ?? '')
+      .join('\n\n'),
+    limitMs: 120_000,
+  }
+}
+
+/**
+ * The strict drill. The key and the Shift side must both be right, and a miss
+ * holds the cursor. The app cannot check which finger was used.
+ */
+export const STRICT_DRILL: Snippet = {
+  id: 'strict-shift',
+  lang: 'drill',
+  title: 'strict Shift drill',
+  code: 'aAsSdDfFjJkKlL1!9(0)',
+  strict: true,
+}
 
 export function snippetsFor(lang: Lang): Snippet[] {
   return SNIPPETS.filter((s) => s.lang === lang)

@@ -141,6 +141,8 @@ export const dictionary: Dictionary = {
   'run.hintRestarts': 'startet neu',
   'run.hintTabSkips': 'überspringt Einrückung',
   'run.hintTabJumps': 'springt zur Einrückung',
+  'run.hintViews': 'Ansichten',
+  'run.hintDaily': 'Übung',
   'run.restart': 'neu starten',
   'run.clickCode': 'Klicke auf den Code zum Tippen',
   'run.clickText': 'Klicke auf den Text zum Tippen',

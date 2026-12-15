@@ -167,7 +167,7 @@ done, and `bun run acceptance` is the release path.
 | `bun run check` | Data, logic, storage, rhythm and locale assertions | no |
 | `bun run guard` | Dependencies, banned source patterns, headers, gzip budgets | no |
 | `bun run verify` | `check` → `build` → `guard`; the gate | no |
-| `bun run acceptance` | Eight-step release path in a real browser | no |
+| `bun run acceptance` | Nine-step release path in a real browser | no |
 | `bun run perf` | Local perceived-speed baseline in headless Chromium | no |
 | `bun run screenshots` | Six documentation PNGs in `docs/images/`, from a seeded demo store | no |
 | `bun run sites` | Assembles the Sites release tree in `_sites/`, site plus built app | no |
@@ -363,7 +363,7 @@ scripts/
   check.ts                data, logic, storage, rhythm, locale, site links
   site-links.ts           local file and anchor check for site/
   guard.ts                dependencies, banned patterns, headers, budgets
-  acceptance.ts           eight-step browser release path
+  acceptance.ts           nine-step browser release path
   perf.ts, perf/          perceived-speed harness (CDP transport, gzip server)
   screenshots.ts          the six docs/images PNGs, from a demo store
 site/                     static project site and blog (GitHub Pages)
@@ -384,7 +384,8 @@ the list is in the order the app runs.
    view table, the read-only notice and the language picker.
 4. **`src/views/CourseView.tsx`** — the hero, the plan line, the setup/dashboard
    branch, and the one place that opens a lesson or the baseline. It composes
-   `CourseDashboard`, `CoursePath` and `MethodSection`.
+   `CourseDashboard` and `CoursePath`; `MethodSection` loads as a separate chunk
+   when the reader scrolls near it.
 5. **`src/lib/storage.ts`** — the only owner of `localStorage`. `parseDocument`
    validates and migrates, `useStore` subscribes, `recordLessonRun` is one
    commit.
@@ -442,13 +443,13 @@ Where to change what:
 | `src/lib/storage.ts` | The only store owner: parse, validate, migrate, commit |
 | `src/lib/backup.ts` | Export and import, with every rejection rule |
 | `src/lib/typing.ts` | Pure typing maths: WPM, accuracy, consistency, combo |
-| `src/lib/progress.ts` | Grading (`gradeLesson`), levels, streaks, trends and the key map |
+| `src/lib/progress.ts` | Grading (`gradeLesson`), the one pass rule (`PASS_STARS`, `lessonPassed`), levels, streaks, trends and the key map |
 | `src/fun/rhythm.ts` | Chart clock and scheduler, independent of Web Audio |
 | `src/fun/audio.ts` | The synth, built on a small fake-able context |
 | `scripts/check.ts` | The gate's first step: course data, logic, storage, rhythm, locale and site links |
 | `scripts/site-links.ts` | Local file and `#anchor` check for `site/`, called by `check.ts` |
 | `scripts/guard.ts` | The gate's last line: bytes, bans, headers, dependency allowlist |
-| `scripts/acceptance.ts` | The eight-step release path in a real browser |
+| `scripts/acceptance.ts` | The nine-step release path in a real browser |
 | `scripts/screenshots.ts` | The six documentation PNGs, from a seeded demo store |
 | `scripts/sites.ts` | Builds `_sites/`: the site, `docs/images/` and `dist/` side by side, plus the deploy manifest |
 | `deploy/worker.js` | The Sites entry point: passes requests to the assets binding, one fallback for `/app/` |
@@ -486,6 +487,8 @@ could hold the site to the same standard as the app.
 
 - **One initial route.** `CourseView` is the only view in the entry. `TypeView`,
   `ProgressView`, `ImpactView`, `FunView` and `LessonView` are dynamic imports.
+  The course's `MethodSection` is deferred to a separate chunk and loads near the
+  viewport, so its copy is not in the first payload.
 - **One typing owner.** `useTypingSession` owns a run; `RunSurface.tsx` owns the
   live stats, the code surface, the guide, the footer and the shared result
   screen. Views configure it; they do not copy it.
@@ -511,7 +514,7 @@ of taste.
 | --- | --- |
 | A client router | One route needs no router. `navigate()` is a switch that also resets scroll and moves focus, in fewer bytes than the router alone. |
 | A state library | The store is one object in one module with `useSyncExternalStore`. A second state owner would only blur who writes. |
-| A CSS framework or utility bundle | It would add kilobytes of unused classes to reach the same layout the hand-written CSS already has: 9.4 kB initial, 13.9 kB in total. |
+| A CSS framework or utility bundle | It would add kilobytes of unused classes to reach the same layout the hand-written CSS already has: 9.4 kB initial, 14.0 kB in total. |
 | A chart library | Three charts, drawn as small SVGs with labels. A library costs more than the charts do. |
 | A date library | `dayKey`, `relative` and a short formatter are all the app needs. |
 | An icon package | The icons are local components, so there is no extra request and no unknown licence. |
@@ -555,7 +558,7 @@ real imports with the TypeScript AST and self-tests its own scanners against
 probes and fixtures.
 
 **`bun run acceptance`** drives the release path in a real browser with real key
-and mouse events. Eight steps:
+and mouse events. Nine steps:
 
 1. The default shell is English and storage is empty.
 2. Onboarding, a 94-character baseline, preferences and the plan.
@@ -567,6 +570,9 @@ and mouse events. Eight steps:
    `html lang`, stores the choice and translates the tooltips.
 8. Spanish on a seeded lesson: the brief, the typing hints, the footer, the
    result screen, and back to English without a reload.
+9. The four-finger reset path: its course-home card, eight cards, heading focus,
+   a lesson round trip, a seeded one-star lesson whose card stays open and
+   reopens it, the two-star pass note, and the strict and bench drills.
 
 Chromium runs over CDP with no extra package. Firefox and WebKit need a Playwright
 install outside the project:
@@ -586,19 +592,19 @@ the result is a smoke test, not a baseline.
 ## Budgets
 
 All sizes are gzip bytes at level 9. "Initial" means what `dist/index.html` loads
-before any interaction. Measured on 2026-12-10.
+before any interaction. Measured on 2026-12-14.
 
 | Budget | Limit | Current |
 | --- | ---: | ---: |
-| Initial JS | 93 kB | 92.8 kB |
+| Initial JS | 93 kB | 87.8 kB |
 | Initial CSS | 10 kB | 9.4 kB |
 | Initial HTML | 3 kB | 0.8 kB |
-| Initial total | 103 kB | 102.2 kB |
-| Total JS, all lazy chunks | 135 kB | 134.9 kB |
-| Total CSS, all chunks | 14 kB | 13.9 kB |
-| Largest single JS chunk | 93 kB | 92.8 kB |
-| JS/CSS assets | 18 | 17 |
-| Total shipped gzip | 150 kB | 150.0 kB |
+| Initial total | 103 kB | 97.2 kB |
+| Total JS, all lazy chunks | 139 kB | 138.5 kB |
+| Total CSS, all chunks | 14 kB | 14.0 kB |
+| Largest single JS chunk | 93 kB | 87.8 kB |
+| JS/CSS assets | 20 | 20 |
+| Total shipped gzip | 154 kB | 153.6 kB |
 
 The budgets are enforced by `bun scripts/guard.ts`, which measures every shipped
 byte and fails the build on a violation. They are not targets to grow into.
@@ -823,10 +829,11 @@ indentation, and Tab skips indentation in any lesson.
 **Does it work on a phone?** You can read it on a phone, and a paired hardware
 keyboard works once the code surface is focused. There is no touch typing path.
 
-**How big is it?** About 150 kB gzip for everything: 92.8 kB of initial
-JavaScript, 9.4 kB of initial CSS, 0.8 kB of HTML, and the rest in lazy chunks,
-including the Spanish and German dictionaries. The guard test fails the build if a
-limit is crossed.
+**How big is it?** About 153.6 kB gzip for everything: 87.8 kB of initial
+JavaScript, 9.4 kB of initial CSS, 0.8 kB of HTML (97.2 kB initial in total),
+and the rest in lazy chunks, including the Spanish and German dictionaries and
+the reset path. The guard test
+fails the build if a limit is crossed.
 
 ## Troubleshooting
 
@@ -919,7 +926,7 @@ back is a courtesy, not a condition.
   setup.
 - **Guard** — the script that measures bytes, checks dependencies, scans source
   patterns and asserts the security headers.
-- **Acceptance run** — the eight-step path in a real browser that types a full
+- **Acceptance run** — the nine-step path in a real browser that types a full
   lesson with real key events.
 - **FCP and LCP** — first contentful paint and largest contentful paint, the two
   paint timings the speed harness records.

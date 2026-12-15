@@ -199,7 +199,7 @@ local `href` and `#anchor` under `site/` is checked on every build, and
 from.
 
 The numbers at publication: **92.4 kB initial JavaScript, 9.4 kB initial CSS,
-0.8 kB HTML, 134.3 kB all JavaScript, 13.9 kB all CSS and 149.4 kB shipped**
+0.8 kB HTML, 134.5 kB all JavaScript, 13.9 kB all CSS and 149.5 kB shipped**
 across 17 assets, with no runtime dependency beyond React. Six tasks remain
 recorded as limits rather than features: edge headers, Safari on real hardware,
 real phones, screen readers, native review of the Spanish and German copy, and a

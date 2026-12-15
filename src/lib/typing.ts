@@ -1,5 +1,6 @@
 import type { Snippet } from '../data/snippets'
 import type { TestResult } from './types'
+import { shiftSideForChar } from './fingers'
 
 export interface KeyDelta {
   hits: number
@@ -81,7 +82,16 @@ function keyLabel(char: string): string {
   return char
 }
 
-export function typeChar(session: Session, char: string, now: number): Session {
+/**
+ * Apply one key. A strict snippet also checks the Shift side and holds the
+ * cursor on a miss; every other run advances on a wrong key.
+ */
+export function typeChar(
+  session: Session,
+  char: string,
+  now: number,
+  shift: 'left' | 'right' | null = null,
+): Session {
   if (session.phase === 'done') return session
   const code = session.snippet.code
   const target = code[session.pos]
@@ -92,14 +102,15 @@ export function typeChar(session: Session, char: string, now: number): Session {
   const statuses = session.statuses.slice()
   const label = keyLabel(target)
   const delta = { ...(session.keys[label] ?? { hits: 0, misses: 0, ms: 0 }) }
-  const hit = char === target
+  const need = session.snippet.strict ? shiftSideForChar(target) : null
+  const hit = char === target && (!need || shift === need)
+  const hold = session.snippet.strict === true && !hit
 
+  statuses[session.pos] = hit ? 1 : 2
   if (hit) {
-    statuses[session.pos] = 1
     delta.hits += 1
     if (latency > 0) delta.ms += latency
   } else {
-    statuses[session.pos] = 2
     delta.misses += 1
   }
 
@@ -107,7 +118,7 @@ export function typeChar(session: Session, char: string, now: number): Session {
   const next: Session = {
     ...session,
     statuses,
-    pos: session.pos + 1,
+    pos: hold ? session.pos : session.pos + 1,
     startedAt: session.startedAt ?? now,
     lastKeyAt: now,
     correctKeys: session.correctKeys + (hit ? 1 : 0),

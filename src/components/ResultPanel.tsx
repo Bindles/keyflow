@@ -58,6 +58,7 @@ export function ResultPanel({
       announcement={`Run complete. ${Math.round(result.wpm)} words per minute, ${formatAccuracy(
         result.accuracy,
       )} accuracy, ${result.errors} ${result.errors === 1 ? 'error' : 'errors'}.`}
+      celebration={prevBest === 0 || delta > 0}
       onContinue={onNext}
       note={
         result.errors === 0

@@ -4,7 +4,8 @@
  * Serves the production `dist` (gzip 9) and drives the recorded first-run path:
  * onboarding -> baseline -> plan -> first lesson -> persistence -> corrupt,
  * partial and blocked storage -> a 404'd lazy chunk -> the language picker and
- * the translated lesson chrome. Each step is asserted and printed with the
+ * the translated lesson chrome -> the four-finger reset path. Each step is
+ * asserted and printed with the
  * evidence, so a browser column can be recorded in TASKS.md.
  *
  * Chromium (Chrome, else Edge) runs over CDP with no extra package. Firefox and
@@ -46,6 +47,7 @@ interface Driver {
   evaluate<T>(expression: string): Promise<T>
   clickAt(x: number, y: number): Promise<void>
   pressChar(char: string): Promise<void>
+  pressAlt(key: string): Promise<void>
   close(): Promise<void>
 }
 
@@ -56,7 +58,7 @@ interface Evidence {
 
 const viewport = { width: 1280, height: 900 }
 const paceMs = 50
-const TOTAL_STEPS = 8
+const TOTAL_STEPS = 9
 
 // ---------------------------------------------------------------------------
 // Page probe: same-origin script served ahead of the app on every document.
@@ -168,10 +170,15 @@ function startServer(dist: string) {
       }
       if (state.blockChunk && pathname.endsWith('.js') && pathname.includes(state.blockChunk)) {
         state.notFound.push(pathname)
-        return new Response('not found', { status: 404 })
+        return new Response('not found', {
+          status: 404,
+          headers: { 'Cache-Control': 'no-store' },
+        })
       }
       const file = files(pathname)
-      if (!file) return new Response('not found', { status: 404 })
+      if (!file) {
+        return new Response('not found', { status: 404, headers: { 'Cache-Control': 'no-store' } })
+      }
       let body = readFileSync(file)
       if (file.endsWith('.html')) {
         body = Buffer.from(
@@ -314,6 +321,17 @@ async function chromiumDriver(): Promise<Driver> {
       })
       await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', ...base })
     },
+    async pressAlt(key) {
+      const base = {
+        key,
+        code: `Digit${key}`,
+        windowsVirtualKeyCode: 48 + Number(key),
+        nativeVirtualKeyCode: 48 + Number(key),
+        modifiers: 1,
+      }
+      await cdp.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...base })
+      await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', ...base })
+    },
     async close() {
       await closeTab(port, tab.id)
       cdp.close()
@@ -393,6 +411,9 @@ async function playwrightDriver(engine: 'firefox' | 'webkit'): Promise<Driver> {
     async pressChar(char) {
       await page.keyboard.press(char)
     },
+    async pressAlt(key) {
+      await page.keyboard.press(`Alt+${key}`)
+    },
     async close() {
       await browser.close()
     },
@@ -453,7 +474,7 @@ function clickTarget(driver: Driver, selector: string, index = 0): Promise<void>
       const nodes = [...document.querySelectorAll(${JSON.stringify(selector)})];
       const node = nodes[${index}];
       if (!node) return null;
-      node.scrollIntoView({ block: 'center', inline: 'center' });
+      node.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
       const rect = node.getBoundingClientRect();
       if (!rect.width || !rect.height) return null;
       return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, count: nodes.length };
@@ -470,7 +491,7 @@ function clickButton(driver: Driver, label: string): Promise<void> {
       const node = [...document.querySelectorAll('button, a')].find((element) =>
         (element.textContent || '').replace(/\\s+/g, ' ').trim().startsWith(wanted));
       if (!node) return null;
-      node.scrollIntoView({ block: 'center', inline: 'center' });
+      node.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
       const rect = node.getBoundingClientRect();
       if (!rect.width || !rect.height) return null;
       return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
@@ -669,17 +690,54 @@ async function runPath(
     'step 3: the store did not record 3 stars on the first attempt',
   )
   expect(headline.length > 0, 'step 3: empty result headline')
+  // The next lesson resolves its practice text from the lazy text map; open
+  // its intro so the split is exercised across a lesson change, not only the
+  // first open.
+  await clickButton(driver, 'Next lesson')
+  const nextLessonTitle = await waitForText(driver, '.lesson-intro h1', 'the next lesson intro')
+  expect(
+    nextLessonTitle === 'The whole home row',
+    `step 3: next lesson was "${nextLessonTitle}"`,
+  )
   ok(
     '3 lesson run',
-    `${lesson.code.length} chars typed -> "${summaryText}"; focused heading with aria-describedby; actions ${actions.join(' / ')}; exactly ${writesToStore} store write`,
+    `${lesson.code.length} chars typed -> "${summaryText}"; focused heading with aria-describedby; actions ${actions.join(' / ')}; exactly ${writesToStore} store write; next intro "${nextLessonTitle}"`,
   )
 
   // 4. Persistence, Progress and Time saved.
   await driver.reload()
   const planLine = await waitForText(driver, '.plan-line', 'the course plan line after reload')
   expect(planLine.includes(`start ${baselineWpm} wpm`), `step 4: plan lost the baseline: "${planLine}"`)
-  const startHere = await driver.evaluate<boolean>(`!!document.querySelector('.start-here')`)
+  // The daily-drill card reuses `.start-here` for its styling; the first-run
+  // card is the one whose label says "Start here". Match that label so the
+  // assertion tests the first-run card, not the always-present drill.
+  const startHere = await driver.evaluate<boolean>(
+    `[...document.querySelectorAll('.start-here')].some((node) =>
+      (node.querySelector('.start-here-label')?.textContent ?? '').trim() === 'Start here')`,
+  )
   expect(!startHere, 'step 4: the first-run card survived a passed lesson')
+
+  // Keyboard-only paths: Alt+3 opens the Type lab, its two-minute bench runs,
+  // Alt+0 replaces it with the daily drill, and Alt+1 returns to the course.
+  await driver.pressAlt('3')
+  await waitForCount(driver, '.code-card', 1, 'the Type view after Alt+3')
+  await clickButton(driver, '2 min')
+  const benchTitle = await waitForText(driver, '.code-title', 'the two-minute bench')
+  expect(benchTitle === 'two-minute code bench', `step 4: bench title is "${benchTitle}"`)
+  const benchBadge = normalize(await textOf(driver, '.code-lang'))
+  expect(benchBadge === '120s', `step 4: bench badge is "${benchBadge}"`)
+  await driver.pressAlt('0')
+  const dailyHeader = await waitFor(
+    async () => {
+      const text = normalize(await textOf(driver, '.hero .kicker'))
+      return /Daily drill/i.test(text) ? text : null
+    },
+    'the daily drill after Alt+0',
+  )
+  expect(/Daily drill/i.test(dailyHeader), `step 4: daily header is "${dailyHeader}"`)
+  await driver.pressAlt('1')
+  await waitForText(driver, '.plan-line', 'the course after Alt+1')
+
   await waitForCount(driver, '.nav-btn', 5, 'the app navigation')
   await clickTarget(driver, '.nav-btn', 3)
   await waitFor(
@@ -699,6 +757,13 @@ async function runPath(
   )
   const chars = lesson.code.length + baseline.code.length
   expect(chars === 192, `step 4: typed ${chars} characters, expected 192`)
+  await clickTarget(driver, '.finger-map-card .tabs .tab', 1)
+  const fingerLoad = await driver.evaluate<number>(`document.querySelectorAll('.finger-check').length`)
+  expect(fingerLoad === 10, `step 4: finger load view has ${fingerLoad} rows, expected 10`)
+  const handNote = await driver.evaluate<string>(
+    `document.querySelector('.finger-map-card .finger-note')?.textContent ?? ''`,
+  )
+  expect(handNote.includes('Left hand'), `step 4: hand split note missing (${handNote.slice(0, 80)})`)
   await waitForCount(driver, '.nav-btn', 5, 'the app navigation')
   await clickTarget(driver, '.nav-btn', 4)
   await waitFor(
@@ -709,7 +774,7 @@ async function runPath(
   const hours = /(\d+)\s*hours a year/.exec(impactText)?.[1]
   ok(
     '4 persistence and reports',
-    `reload kept "start ${baselineWpm} wpm"; Progress 2 rows [${header.join(', ')}] and 192 chars; Time saved ${hours} hours a year`,
+    `reload kept "start ${baselineWpm} wpm"; Alt+3 opened Type and its 2 min bench, Alt+0 opened the daily drill, Alt+1 returned; Progress 2 rows [${header.join(', ')}] and 192 chars; finger load 10 rows and a left/right split; Time saved ${hours} hours a year`,
   )
 
   // 5. Corrupt, half-valid and blocked storage.
@@ -857,7 +922,7 @@ async function runPath(
   // The app footer sits outside the lesson, so it must follow the picker too.
   const englishFoot = normalize(await textOf(driver, '.foot-hint'))
   expect(
-    englishFoot === 'esc restarts · tab skips indent',
+    englishFoot === 'alt+1–5 views · alt+0 drill · esc restarts · tab skips indent',
     `step 8: English footer hint was "${englishFoot}"`,
   )
   const pickLessonLocale = async (locale: string) => {
@@ -946,6 +1011,173 @@ async function runPath(
   ok(
     '8 translated lesson',
     `Spanish brief ${briefLabels.join(' / ')}, "${startLabel}", typing hints "${foot}", footer "${spanishFoot}", result "${spanishKicker}" with ${spanishActions.join(' / ')}; back to English "${englishKicker}" and footer "${backFoot}" without a reload`,
+  )
+
+  // 9. The four-finger reset path: the course-home card, all eight cards,
+  // heading focus, a lesson round trip back to a focused card, and the direct
+  // strict and bench drill intents. Step 6 blocked the Type chunk; allow it
+  // again before a path card asks for that view.
+  modes.blockChunk('')
+  await driver.goto(`${origin}/?seed=plan`)
+  await waitForText(driver, '.hero h1', 'the course home for the reset path')
+  // The method copy is deferred until it comes near. Scroll to the end and
+  // prove the observer loads and renders it before the path takes over.
+  await driver.evaluate(`window.scrollTo(0, document.body.scrollHeight)`)
+  const methodTitle = await waitForText(driver, '.method-head h2', 'the deferred method section')
+  expect(
+    methodTitle === 'The loop is the product.',
+    `step 9: method heading was "${methodTitle}"`,
+  )
+  await clickButton(driver, 'Your four-finger reset')
+  const pathTitle = await waitForText(driver, '.course > .hero h1', 'the reset path')
+  expect(/Four fingers per hand/.test(pathTitle), `step 9: path title was "${pathTitle}"`)
+  await waitFor(
+    async () =>
+      (await driver.evaluate<boolean>(
+        `document.activeElement === document.querySelector('.course > .hero h1')`,
+      ))
+        ? true
+        : null,
+    'focus on the path heading',
+  )
+  const cards = await driver.evaluate<number>(
+    `document.querySelectorAll('.path .lesson-card').length`,
+  )
+  expect(cards === 8, `step 9: path showed ${cards} cards`)
+  const notes = await driver.evaluate<string[]>(
+    `[...document.querySelectorAll('.dash-note')].map((node) => node.textContent.trim())`,
+  )
+  expect(notes[0] === 'Next up: The anchor.', `step 9: next note was "${notes[0]}"`)
+  expect(
+    notes[1] === 'Your key load appears after your first run.',
+    `step 9: key note was "${notes[1]}"`,
+  )
+
+  await clickTarget(driver, '.path .lesson-card', 0)
+  const pathIntro = await waitForText(driver, '.lesson-intro h1', 'the first path lesson')
+  await clickTarget(driver, '.lesson-intro .ghost-btn')
+  await waitForSelector(driver, '.path .lesson-card', 'the path after a lesson intro')
+  await waitFor(
+    async () =>
+      (await driver.evaluate<boolean>(
+        `document.activeElement === document.querySelector('.course > .hero h1')`,
+      ))
+        ? true
+        : null,
+    'focus back on the path heading',
+  )
+
+  // The course pass is two stars. Seed a one-star lesson and prove its card
+  // stays open, still names the anchor as next, and reopens that lesson.
+  const seededOneStar = await driver.evaluate<boolean>(`(() => {
+    const raw = localStorage.getItem('keyflow.store.v1');
+    if (!raw) return false;
+    const doc = JSON.parse(raw);
+    if (!doc || !doc.data) return false;
+    doc.data.lessons = doc.data.lessons || {};
+    doc.data.lessons['home-base'] = {
+      stars: 1, bestWpm: 20, bestAccuracy: 99, attempts: 1, lastAt: Date.now(),
+    };
+    localStorage.setItem('keyflow.store.v1', JSON.stringify(doc));
+    return true;
+  })()`)
+  expect(seededOneStar, 'step 9: could not seed the one-star lesson')
+  await driver.goto(`${origin}/`)
+  await waitForText(driver, '.hero h1', 'the course home with a one-star lesson')
+  await clickButton(driver, 'Your four-finger reset')
+  await waitForSelector(driver, '.path .lesson-card', 'the path with a one-star lesson')
+  const oneStar = await driver.evaluate<{
+    done: boolean
+    doneLabel: boolean
+    count: string
+    total: string
+    next: string
+    passNote: string
+    stars: string | null
+  }>(`(() => {
+    const card = document.querySelector('.path .lesson-card');
+    const count = document.querySelector('.dash-level b');
+    const total = document.querySelector('.dash-level span');
+    const notes = document.querySelectorAll('.dash-note');
+    const stars = card ? card.querySelector('.stars') : null;
+    return {
+      done: !!card && card.classList.contains('done'),
+      doneLabel: !!card && !!card.querySelector('.sr-only'),
+      count: count ? count.textContent.trim() : '',
+      total: total ? total.textContent.trim() : '',
+      next: notes[0] ? notes[0].textContent.trim() : '',
+      passNote: notes[2] ? notes[2].textContent.trim() : '',
+      stars: stars ? stars.getAttribute('aria-label') : null,
+    };
+  })()`)
+  expect(!oneStar.done, 'step 9: a one-star lesson marked its card done')
+  expect(!oneStar.doneLabel, 'step 9: a one-star card carried the Done label')
+  expect(oneStar.count === '0', `step 9: progress count was "${oneStar.count}"`)
+  expect(oneStar.total === 'of 8 cards', `step 9: progress total was "${oneStar.total}"`)
+  expect(oneStar.next === 'Next up: The anchor.', `step 9: next note was "${oneStar.next}"`)
+  expect(
+    oneStar.passNote === 'Lesson cards need two stars, the same pass as the course.',
+    `step 9: pass note was "${oneStar.passNote}"`,
+  )
+  expect(oneStar.stars === '1 of 3 stars', `step 9: card stars were "${oneStar.stars}"`)
+  await clickTarget(driver, '.path .lesson-card', 0)
+  const reopened = await waitForText(driver, '.lesson-intro h1', 'the one-star lesson intro')
+  expect(reopened === 'The home base', `step 9: one-star card opened "${reopened}"`)
+  await clickTarget(driver, '.lesson-intro .ghost-btn')
+  await waitForSelector(driver, '.path .lesson-card', 'the path after the one-star lesson')
+
+  // A pointer click right after a scroll can land before layout settles in
+  // this harness; the first path card above already exercises real pointer
+  // input. Drive the drill cards directly so the intent and view switch are
+  // what this step asserts.
+  const pathOpenNow = () =>
+    driver.evaluate<boolean>(
+      `/Four fingers per hand/.test(document.querySelector('.course > .hero h1')?.textContent || '')`,
+    )
+  const openCard = async (index: number) => {
+    expect(await pathOpenNow(), `step 9: drill card ${index} is not on the reset path`)
+    const clicked = await driver.evaluate<boolean>(`(() => {
+      const card = document.querySelectorAll('.path .lesson-card')[${index}];
+      if (!card) return false;
+      card.click();
+      return true;
+    })()`)
+    expect(clicked, `step 9: no path card at ${index}`)
+    await waitForSelector(driver, '.code-card', 'a drill from the path')
+  }
+  const drillTitle = (title: string) =>
+    waitFor(
+      async () =>
+        (await driver.evaluate<boolean>(
+          `new RegExp(${JSON.stringify(title)}, 'i').test(document.body.textContent || '')`,
+        ))
+          ? true
+          : null,
+      `the ${title} drill`,
+    )
+
+  await openCard(4)
+  await drillTitle('strict Shift drill')
+  await clickButton(driver, 'Course')
+  await waitFor(
+    async () =>
+      (await driver.evaluate<boolean>(
+        `!!document.querySelector('.review-card') || !!document.querySelector('.path .lesson-card')`,
+      ))
+        ? true
+        : null,
+    'the course after the strict drill',
+  )
+  const pathStillOpen = await pathOpenNow()
+  if (!pathStillOpen) {
+    await clickButton(driver, 'Your four-finger reset')
+    await waitForSelector(driver, '.path .lesson-card', 'the path for the bench card')
+  }
+  await openCard(6)
+  await drillTitle('two-minute code bench')
+  ok(
+    '9 four-finger path',
+    `course-home card opened ${cards} cards with heading focus and both progress notes; the deferred method "${methodTitle}" rendered after a scroll; "${pathIntro}" opened and returned focus to the path heading; a seeded one-star lesson left its card open at 0 of 8 with 1 of 3 stars and reopened "${reopened}"; strict and bench cards opened their drills`,
   )
 
   await driver.evaluate(`localStorage.clear()`)

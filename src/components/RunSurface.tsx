@@ -326,7 +326,7 @@ export function ResultScreen({
   const lesson = variant === 'lesson'
 
   return (
-    <section className={lesson ? 'result lesson-result' : 'result'}>
+    <section className={lesson ? 'result lesson-result' : 'result test-result'}>
       {back}
       {celebration && <Confetti />}
 

@@ -141,6 +141,8 @@ export const dictionary: Dictionary = {
   'run.hintRestarts': 'reinicia',
   'run.hintTabSkips': 'salta la sangría',
   'run.hintTabJumps': 'salta a la sangría',
+  'run.hintViews': 'vistas',
+  'run.hintDaily': 'práctica',
   'run.restart': 'reiniciar',
   'run.clickCode': 'Haz clic en el código para escribir',
   'run.clickText': 'Haz clic en el texto para escribir',

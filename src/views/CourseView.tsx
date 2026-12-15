@@ -1,14 +1,16 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
+import { IconArrowRight, IconTarget } from '../components/Icons'
 import { LoadingView } from '../components/LoadingView'
 import { LESSONS, trackLessons } from '../data/course'
-import type { Lesson, Track } from '../data/course'
+import type { LessonInput, LessonMeta, Track } from '../data/course'
+import type { PathDrill } from '../data/path'
+import { lessonPassed } from '../lib/progress'
 import { updateProfile, useStore } from '../lib/storage'
 import { useLocale } from '../lib/useLocale'
 import type { BaselineScore } from '../lib/storage'
 import { SetupWizard } from './SetupWizard'
 import { CourseDashboard } from './course/CourseDashboard'
 import { CoursePath } from './course/CoursePath'
-import { MethodSection } from './course/MethodSection'
 // The typing engine is only needed once a lesson or review starts. Warm it on
 // intent so the path itself stays a light first paint.
 const loadLesson = () => import('./LessonView')
@@ -19,12 +21,61 @@ const loadBaselinePanel = () => import('../components/BaselinePanel')
 const BaselinePanel = lazy(() =>
   loadBaselinePanel().then((module) => ({ default: module.BaselinePanel })),
 )
+const PathView = lazy(() =>
+  import('./PathView').then((module) => ({ default: module.PathView })),
+)
+// The method copy is long, static and below every other course card. It is the
+// one piece that can leave the entry without changing what the learner sees, so
+// it loads as the reader comes near it.
+const MethodSection = lazy(() =>
+  import('./course/MethodSection').then((module) => ({ default: module.MethodSection })),
+)
 
 function warmLesson() {
   void loadLesson()
 }
 
-export function CourseView({ onDaily }: { onDaily: () => void }) {
+function DeferredMethod() {
+  const slotRef = useRef<HTMLDivElement | null>(null)
+  const [near, setNear] = useState(false)
+
+  useEffect(() => {
+    const node = slotRef.current
+    if (!node || near) return
+    if (typeof IntersectionObserver === 'undefined') {
+      setNear(true)
+      return
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return
+        observer.disconnect()
+        setNear(true)
+      },
+      { rootMargin: '300px 0px' },
+    )
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [near])
+
+  return (
+    <div className="method-slot" ref={slotRef}>
+      {near && (
+        <Suspense fallback={null}>
+          <MethodSection />
+        </Suspense>
+      )}
+    </div>
+  )
+}
+
+export function CourseView({
+  onDaily,
+  onDrill,
+}: {
+  onDaily: () => void
+  onDrill: (kind: PathDrill) => void
+}) {
   const store = useStore()
   const { t } = useLocale()
   const profile = store.profile
@@ -32,9 +83,11 @@ export function CourseView({ onDaily }: { onDaily: () => void }) {
   const [track, setTrack] = useState<Track>(() =>
     profile?.experience === 'fast' ? 'everyday' : 'foundations',
   )
-  const [active, setActive] = useState<Lesson | null>(null)
+  const [active, setActive] = useState<LessonInput | null>(null)
   const [baselineOpen, setBaselineOpen] = useState(false)
+  const [pathOpen, setPathOpen] = useState(false)
   const baselineTriggerRef = useRef<HTMLButtonElement | null>(null)
+  const pathTriggerRef = useRef<HTMLButtonElement | null>(null)
   const planRef = useRef<HTMLParagraphElement | null>(null)
   const placed = useRef(Boolean(profile))
 
@@ -45,7 +98,7 @@ export function CourseView({ onDaily }: { onDaily: () => void }) {
     }
   }, [profile])
 
-  const passed = (lesson: Lesson) => (store.lessons[lesson.id]?.stars ?? 0) >= 2
+  const passed = (lesson: LessonMeta) => lessonPassed(store, lesson.id)
   const totalCompleted = LESSONS.filter(passed).length
   const completedInTrack = trackLessons(track).filter(passed).length
 
@@ -64,10 +117,31 @@ export function CourseView({ onDaily }: { onDaily: () => void }) {
     window.setTimeout(() => planRef.current?.focus(), 0)
   }
 
+  // The path is a screen of its own, but a lesson still takes over the view.
+  // Leaving that lesson brings the path back with its new card state.
+  const closePath = () => {
+    setPathOpen(false)
+    window.setTimeout(() => pathTriggerRef.current?.focus(), 0)
+  }
+
   if (active) {
     return (
       <Suspense fallback={<LoadingView label={t('lesson.loading')} />}>
         <LessonView lesson={active} onExit={closeLesson} />
+      </Suspense>
+    )
+  }
+
+  if (pathOpen) {
+    return (
+      <Suspense fallback={<LoadingView label="Loading your path" />}>
+        <PathView
+          store={store}
+          onExit={closePath}
+          onStart={setActive}
+          onDrill={onDrill}
+          warmLesson={warmLesson}
+        />
       </Suspense>
     )
   }
@@ -94,6 +168,24 @@ export function CourseView({ onDaily }: { onDaily: () => void }) {
             completedInTrack={completedInTrack}
             onDaily={onDaily}
           />
+
+          <button
+            ref={pathTriggerRef}
+            type="button"
+            className="review-card"
+            onClick={() => setPathOpen(true)}
+          >
+            <span className="review-icon">
+              <IconTarget size={18} />
+            </span>
+            <span className="review-main">
+              <b>Your four-finger reset</b>
+              <small>Eight cards from fast hands to proper fingers.</small>
+            </span>
+            <span className="review-cta">
+              open path <IconArrowRight size={15} />
+            </span>
+          </button>
 
           <p className="plan-line" ref={planRef} tabIndex={-1}>
             <span className="plan-tag">{t('plan.tag')}</span>
@@ -186,7 +278,7 @@ export function CourseView({ onDaily }: { onDaily: () => void }) {
             warmLesson={warmLesson}
           />
 
-          <MethodSection />
+          <DeferredMethod />
         </>
       ) : (
         <SetupWizard onComplete={(firstLesson) => firstLesson && setActive(firstLesson)} />

@@ -21,6 +21,7 @@ export function ProgressView({
 }) {
   const store = useStore()
   const [confirming, setConfirming] = useState(false)
+  const [fingerView, setFingerView] = useState<'accuracy' | 'load'>('accuracy')
   const clearRef = useRef<HTMLButtonElement | null>(null)
   const cancelRef = useRef<HTMLButtonElement | null>(null)
   const wasConfirming = useRef(false)
@@ -67,6 +68,31 @@ export function ProgressView({
 
   const weak = useMemo(() => weakKeyList(store.keys, 4, 8).slice(0, 6), [store.keys])
   const fingers = useMemo(() => fingerSummary(store.keys), [store.keys])
+  const fingerRows = useMemo(
+    () =>
+      fingerView === 'load'
+        ? [...fingers].sort((a, b) => b.attempts - a.attempts)
+        : fingers
+            .filter((entry) => entry.attempts >= 3)
+            .sort((a, b) => a.accuracy - b.accuracy)
+            .slice(0, 6),
+    [fingerView, fingers],
+  )
+  const totalFingerPresses = fingers.reduce((sum, entry) => sum + entry.attempts, 0)
+  const leftPresses = fingers.reduce(
+    (sum, entry) => (FINGER_INFO[entry.finger].hand === 'left' ? sum + entry.attempts : sum),
+    0,
+  )
+  const leftShare = totalFingerPresses ? Math.round((leftPresses / totalFingerPresses) * 100) : 0
+  const styleNote = store.profile
+    ? `You said you use ${
+        store.profile.fingers === 'few'
+          ? '2–4 fingers'
+          : store.profile.fingers === 'some'
+            ? '5–7 fingers'
+            : '8–10 fingers'
+      }.`
+    : ''
 
   const kpis = [
     {
@@ -327,20 +353,41 @@ export function ProgressView({
       <div className="card card-pad finger-map-card">
         <div className="chart-head">
           <div>
-            <div className="chart-title">Finger map</div>
+            <div className="chart-title">Finger use</div>
             <div className="chart-sub">
-              accuracy for the keys each finger is responsible for · hover any key
+              {fingerView === 'load'
+                ? 'share of keystrokes by the standard finger'
+                : 'accuracy for the keys each finger is responsible for · hover any key'}
             </div>
           </div>
-          <span className="chip dim">10-finger model</span>
+          <div className="tabs" role="group" aria-label="Finger map view">
+            <button
+              type="button"
+              className="tab"
+              aria-pressed={fingerView === 'accuracy'}
+              onClick={() => setFingerView('accuracy')}
+            >
+              Accuracy
+            </button>
+            <button
+              type="button"
+              className="tab"
+              aria-pressed={fingerView === 'load'}
+              onClick={() => setFingerView('load')}
+            >
+              Load
+            </button>
+          </div>
         </div>
         <KeyboardGuide heat keys={store.keys} showHands={false} />
         <div className="finger-checks">
-          {fingers
-            .filter((entry) => entry.attempts >= 3)
-            .sort((a, b) => a.accuracy - b.accuracy)
-            .slice(0, 6)
-            .map((entry) => (
+          {fingerRows.map((entry) => {
+            const load = fingerView === 'load'
+            const share = totalFingerPresses
+              ? Math.round((entry.attempts / totalFingerPresses) * 100)
+              : 0
+            const width = load ? Math.max(2, share) : Math.max(4, entry.accuracy)
+            return (
               <div className="finger-check" key={entry.finger}>
                 <span
                   className="finger-dot"
@@ -350,20 +397,42 @@ export function ProgressView({
                 <div className="key-meter">
                   <i
                     style={{
-                      width: `${Math.max(4, entry.accuracy)}%`,
+                      width: `${width}%`,
                       background: FINGER_INFO[entry.finger].color,
                     }}
                   />
                 </div>
-                <b>{Math.round(entry.accuracy)}%</b>
+                <b>{load ? `${share}%` : `${Math.round(entry.accuracy)}%`}</b>
                 <small>{entry.attempts} presses</small>
               </div>
-            ))}
+            )
+          })}
         </div>
+        {fingerView === 'load' && (
+          <p className="finger-note">
+            {totalFingerPresses > 0
+              ? `Left hand ${leftShare}% · right hand ${100 - leftShare}% of presses.`
+              : 'No presses yet. Type a run to fill this map.'}
+          </p>
+        )}
+        {fingerView === 'accuracy' && fingerRows.length === 0 && (
+          <p className="finger-note">
+            No finger has 3 attempts yet. Type a run to fill this map.
+          </p>
+        )}
         <p className="finger-note">
-          Keyflow cannot see your hands. It grades the keys each finger is responsible for and
-          shows the finger to use for every next key, so the guide and the numbers agree.
+          {styleNote} This map groups keys by the standard 10-finger model. Space counts on the
+          left thumb. Keyflow cannot see which finger you actually used.
         </p>
+        <details className="pad-top">
+          <summary>Desk setup check</summary>
+          <div className="finger-note">
+            · Feet flat, knees near hip height.
+            <br />· Wrists straight, not resting on the desk edge.
+            <br />· Keyboard at elbow height; screen at arm’s length.
+            <br />· Stand and move for a minute every 20 minutes.
+          </div>
+        </details>
       </div>
 
       <DataPanel key="data" onReset={() => onNavigate('course')} />

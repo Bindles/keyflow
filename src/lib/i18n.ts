@@ -162,6 +162,8 @@ export const EN = {
   'run.hintRestarts': 'restarts',
   'run.hintTabSkips': 'skips indent',
   'run.hintTabJumps': 'jumps indentation',
+  'run.hintViews': 'views',
+  'run.hintDaily': 'drill',
   'run.restart': 'restart',
   'run.clickCode': 'Click the code to type',
   'run.clickText': 'Click the text to type',

@@ -8,7 +8,7 @@ import {
   IconTarget,
 } from '../components/Icons'
 import { trackLessons } from '../data/course'
-import type { Lesson } from '../data/course'
+import type { LessonMeta } from '../data/course'
 import { saveBaseline, setProfile, useStore } from '../lib/storage'
 import type { BaselineScore, Experience, FingerAnswer } from '../lib/storage'
 import { BaselineTestLazy, loadBaseline } from '../components/BaselineTestLazy'
@@ -106,7 +106,7 @@ function PlanRow({ label, value }: { label: string; value: string }) {
   )
 }
 
-export function SetupWizard({ onComplete }: { onComplete: (firstLesson?: Lesson) => void }) {
+export function SetupWizard({ onComplete }: { onComplete: (firstLesson?: LessonMeta) => void }) {
   const store = useStore()
   const { t } = useLocale()
   const startingBaseline = latestBaseline(store.results)

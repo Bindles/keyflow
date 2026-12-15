@@ -4,13 +4,22 @@ import { Pipeline } from '../components/Pipeline'
 import { ResultPanel } from '../components/ResultPanel'
 import { TypingRunner } from '../components/RunSurface'
 import type { Snippet } from '../data/snippets'
-import { LANGS, pickSnippet } from '../data/snippets'
+import { LANGS, STRICT_DRILL, benchSnippet, pickSnippet } from '../data/snippets'
 import { buildDrill, dailyDrill } from '../lib/drill'
 import { isTestRun } from '../lib/format'
 import { addResult, useStore } from '../lib/storage'
 import { useLocale } from '../lib/useLocale'
-import type { Session } from '../lib/typing'
+import type { KeyDelta, Session } from '../lib/typing'
 import type { Lang, View } from '../lib/types'
+
+type DrillIntent = 'weak' | 'daily' | 'strict' | 'bench'
+
+function drillSnippet(kind: DrillIntent, keys: Record<string, KeyDelta>): Snippet {
+  if (kind === 'daily') return dailyDrill(keys)
+  if (kind === 'strict') return STRICT_DRILL
+  if (kind === 'bench') return benchSnippet()
+  return buildDrill(keys)
+}
 
 export function TypeView({
   onNavigate,
@@ -18,17 +27,13 @@ export function TypeView({
   onDrillIntent,
 }: {
   onNavigate: (view: View) => void
-  initialDrill: 'weak' | 'daily' | null
+  initialDrill: DrillIntent | null
   onDrillIntent: () => void
 }) {
   const store = useStore()
   const { t } = useLocale()
   const [snippet, setSnippet] = useState<Snippet>(() =>
-    initialDrill === 'daily'
-      ? dailyDrill(store.keys)
-      : initialDrill
-        ? buildDrill(store.keys)
-        : pickSnippet('typescript'),
+    initialDrill ? drillSnippet(initialDrill, store.keys) : pickSnippet('typescript'),
   )
   const [runId, setRunId] = useState(0)
 
@@ -40,6 +45,7 @@ export function TypeView({
   }, [])
 
   const lang = snippet.lang
+  const strict = snippet.id === STRICT_DRILL.id
 
   const load = useCallback((next: Snippet) => {
     setSnippet(next)
@@ -54,41 +60,60 @@ export function TypeView({
 
   const chooseLang = useCallback((next: Lang) => load(startFor(next)), [load, startFor])
 
-  const nextTest = useCallback(() => load(startFor(lang)), [lang, load, startFor])
+  const nextTest = useCallback(
+    () => load(strict ? STRICT_DRILL : startFor(lang)),
+    [lang, load, startFor, strict],
+  )
 
   const restart = useCallback(() => load(snippet), [load, snippet])
 
   useEffect(() => {
-    if (initialDrill) onDrillIntent()
-  }, [initialDrill, onDrillIntent])
+    if (!initialDrill) return
+    // A drill request from another view is already in the initial snippet. A
+    // request made while this view is mounted (the Alt+0 shortcut) still has
+    // to replace the current snippet before the intent is consumed.
+    const matches =
+      initialDrill === 'strict'
+        ? snippet.id === STRICT_DRILL.id
+        : initialDrill === 'bench'
+          ? snippet.id === 'bench-2min'
+          : initialDrill === 'daily'
+            ? snippet.id.startsWith('daily-')
+            : snippet.lang === 'drill' && !snippet.limitMs && snippet.id !== STRICT_DRILL.id
+    if (!matches) load(drillSnippet(initialDrill, store.keys))
+    onDrillIntent()
+  }, [initialDrill, load, onDrillIntent, snippet, store.keys])
 
   // The timed daily drill is not the coding lab: it gets its own short header
   // and no language tabs, so a click from the course home lands in context.
+  // The two-minute bench is timed too, but stays in the lab and keeps its tabs.
   const timed = Boolean(snippet.limitMs)
+  const daily = snippet.id.startsWith('daily-')
+  const bench = snippet.id === 'bench-2min'
 
   const chrome = (
     <>
       <div className="hero">
-        <span className="kicker">{timed ? t('dash.daily') : 'Coding speed lab'}</span>
+        <span className="kicker">{daily ? t('dash.daily') : 'Coding speed lab'}</span>
         <h1>
-          {timed ? t('dash.dailyMain') : 'Your hands are the slowest part of the pipeline.'}
+          {daily ? t('dash.dailyMain') : 'Your hands are the slowest part of the pipeline.'}
         </h1>
-        {!timed && (
+        {!daily && (
           <p>
-            A one-minute test on real code, a record of every run, and the honest math on what
-            faster typing is worth in hours. No account. Nothing leaves this browser.
+            A timed test on real code, a record of every run, and the honest math on what faster
+            typing is worth in hours. No account. Nothing leaves this browser.
           </p>
         )}
       </div>
 
       <div className="langbar">
-        {!timed && (
-        <div className="tabs" role="group" aria-label="Snippet language">
+        {!daily && (
+        <div className="tabs" role="group" aria-label="Test type">
           {LANGS.map((entry) => (
             <button
               key={entry.id}
               type="button"
-              aria-pressed={lang === entry.id}
+              aria-pressed={lang === entry.id && !bench}
               className="tab"
               onClick={() => chooseLang(entry.id)}
             >
@@ -97,12 +122,29 @@ export function TypeView({
           ))}
           <button
             type="button"
-            aria-pressed={lang === 'drill'}
+            aria-pressed={lang === 'drill' && !bench && !strict}
             className="tab tab-drill"
             onClick={() => chooseLang('drill')}
           >
             <IconTarget size={13} />
             Drill
+          </button>
+          <button
+            type="button"
+            aria-pressed={strict}
+            className="tab"
+            onClick={() => load(STRICT_DRILL)}
+          >
+            Strict
+          </button>
+          <button
+            type="button"
+            aria-pressed={bench}
+            className="tab"
+            title="Two-minute code bench"
+            onClick={() => load(benchSnippet())}
+          >
+            2 min
           </button>
         </div>
         )}
@@ -110,6 +152,12 @@ export function TypeView({
           {t('run.restart')} <kbd>esc</kbd>
         </button>
       </div>
+      {strict && (
+        <div className="chart-sub">
+          Strict drill: press the correct key and the Shift key on the other hand. Keyflow cannot
+          check which finger you use.
+        </div>
+      )}
     </>
   )
 
@@ -123,7 +171,13 @@ export function TypeView({
       before={chrome}
       badge={
         <span className="code-lang">
-          {snippet.limitMs ? `${snippet.limitMs / 1000}s` : lang === 'drill' ? 'weak keys' : lang}
+          {snippet.limitMs
+            ? `${snippet.limitMs / 1000}s`
+            : strict
+              ? 'strict'
+              : lang === 'drill'
+                ? 'weak keys'
+                : lang}
         </span>
       }
       after={timed ? undefined : <Pipeline />}

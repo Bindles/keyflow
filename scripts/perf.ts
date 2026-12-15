@@ -174,7 +174,7 @@ async function timedAction(
       observer.disconnect()
     }
     observer.observe(document.documentElement, { childList: true, subtree: true })
-    ${action}
+    ;${action}
     check()
   })()`)
   const deadline = Date.now() + timeoutMs
@@ -316,7 +316,10 @@ async function runRep(port: number, origin: string): Promise<Rep> {
     const reloaded = cdp.once('Page.loadEventFired', 40_000)
     await cdp.send('Page.reload', { ignoreCache: true })
     await reloaded
-    if (!(await waitFor(cdp, `Boolean(document.querySelector('.start-here'))`, 20_000))) {
+    // The daily drill card also uses `.start-here`; the first-run card is the
+    // one whose label says "Start here".
+    const firstRunCard = `[...document.querySelectorAll('.start-here')].find((node) => (node.querySelector('.start-here-label')?.textContent || '').trim() === 'Start here')`
+    if (!(await waitFor(cdp, `Boolean(${firstRunCard})`, 20_000))) {
       throw new Error('course dashboard did not render after seeding the plan')
     }
 
@@ -334,13 +337,13 @@ async function runRep(port: number, origin: string): Promise<Rep> {
     await timedAction(
       cdp,
       `Array.from(document.querySelectorAll('.nav-btn')).find((button) => (button.textContent || '').trim() === 'Course')?.click()`,
-      '.start-here',
+      '.start-here-go',
       10_000,
     )
 
     // 4. Lesson intro: first lesson card -> lesson chunk and intro screen.
     net.reset()
-    const intro = await timedAction(cdp, `document.querySelector('.start-here').click()`, '.lesson-intro .btn-primary')
+    const intro = await timedAction(cdp, `${firstRunCard}.click()`, '.lesson-intro .btn-primary')
     const introBytes = net.totalBytes
     const lessonChunk = net.bytesFor('LessonView')
 

@@ -4,12 +4,13 @@ import { KeyboardGuide } from '../components/KeyboardGuide'
 import { Stars } from '../components/Stars'
 import { ResultScreen, TypingRunner } from '../components/RunSurface'
 import { TRACKS, lessonSnippet, nextLessonOf, trackLessons } from '../data/course'
-import type { Lesson } from '../data/course'
+import type { Lesson, LessonInput, LessonMeta } from '../data/course'
+import { withText } from '../data/lessonText'
 import { FINGER_INFO, displayKey, fingerForLabel, fingerSummary } from '../lib/fingers'
 import type { Finger } from '../lib/fingers'
 import { clock, formatAccuracy } from '../lib/format'
 import type { MessageKey } from '../lib/i18n'
-import { gradeLesson, levelInfo, rankLabel, totalXp } from '../lib/progress'
+import { gradeLesson, lessonPassed, levelInfo, passedStars, rankLabel, totalXp } from '../lib/progress'
 import { recordLessonRun, useStore } from '../lib/storage'
 import type { Session } from '../lib/typing'
 import { useLocale } from '../lib/useLocale'
@@ -179,7 +180,7 @@ function LessonResult({
 }: {
   lesson: Lesson
   outcome: Outcome
-  next?: Lesson
+  next?: LessonMeta
   onRetry: () => void
   onNext: () => void
   onExit: () => void
@@ -187,8 +188,7 @@ function LessonResult({
   const store = useStore()
   const { t } = useLocale()
   // A bad repeat must not close a lesson that is already passed.
-  const bestStars = store.lessons[lesson.id]?.stars ?? 0
-  const passed = bestStars >= 2
+  const passed = lessonPassed(store, lesson.id)
 
   // Enter continues the run from the result: retry below a pass, next when
   // passed, back to the course when the track is finished.
@@ -223,7 +223,7 @@ function LessonResult({
         : result.wpm < lesson.targetWpm
           ? 'result.tip.pace'
           : 'result.tip.cleared'
-      : outcome.stars < 2
+      : !passedStars(outcome.stars)
         ? 'result.tip.slipped'
         : 'result.tip.cleared'
 
@@ -270,7 +270,7 @@ function LessonResult({
             <span>
               {outcome.stars === 3
                 ? t('result.threeStars')
-                : outcome.stars === 2
+                : passedStars(outcome.stars)
                   ? t('result.passed')
                   : passed
                     ? t('result.alreadyPassed')
@@ -358,13 +358,14 @@ function LessonResult({
   )
 }
 
-export function LessonView({ lesson, onExit }: { lesson: Lesson; onExit: () => void }) {
+export function LessonView({ lesson, onExit }: { lesson: LessonInput; onExit: () => void }) {
   const store = useStore()
 
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [])
-  const [current, setCurrent] = useState<Lesson>(lesson)
+  const [current, setCurrent] = useState<LessonInput>(lesson)
+  const currentFull = useMemo(() => withText(current), [current])
   const [phase, setPhase] = useState<'intro' | 'run' | 'result'>('intro')
   const [outcome, setOutcome] = useState<Outcome | null>(null)
   const [runId, setRunId] = useState(0)
@@ -374,8 +375,8 @@ export function LessonView({ lesson, onExit }: { lesson: Lesson; onExit: () => v
   const handleDone = useCallback(
     (done: Session) => {
       if (!done.result) return
-      const prior = store.lessons[current.id]
-      const grade = gradeLesson(done.result, current)
+      const prior = store.lessons[currentFull.id]
+      const grade = gradeLesson(done.result, currentFull)
       const first = !prior
       const newBest = !prior || done.result.wpm > prior.bestWpm
       // Full XP the first time, a smaller reward for a personal best, and a
@@ -386,17 +387,17 @@ export function LessonView({ lesson, onExit }: { lesson: Lesson; onExit: () => v
         : newBest
           ? grade.xp + 20
           : Math.max(8, Math.round(grade.xp * 0.3))
-      recordLessonRun(current.id, done.result, done.keys, grade.stars, xp)
+      recordLessonRun(currentFull.id, done.result, done.keys, grade.stars, xp)
       setOutcome({ session: done, stars: grade.stars, xp, newBest })
       setPhase('result')
     },
-    [current, store.lessons],
+    [currentFull, store.lessons],
   )
 
   if (phase === 'intro') {
     return (
       <LessonIntro
-        lesson={current}
+        lesson={currentFull}
         onStart={() => {
           setOutcome(null)
           setRunId((value) => value + 1)
@@ -411,7 +412,7 @@ export function LessonView({ lesson, onExit }: { lesson: Lesson; onExit: () => v
     return (
       <LessonRunner
         key={`${current.id}-${runId}`}
-        lesson={current}
+        lesson={currentFull}
         onDone={handleDone}
         onExit={onExit}
         guideDefault={store.profile?.guide ?? true}
@@ -422,7 +423,7 @@ export function LessonView({ lesson, onExit }: { lesson: Lesson; onExit: () => v
   if (outcome) {
     return (
       <LessonResult
-        lesson={current}
+        lesson={currentFull}
         outcome={outcome}
         next={next}
         onRetry={() => {

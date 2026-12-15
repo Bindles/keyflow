@@ -7,11 +7,9 @@
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
 
-# Hashed Vite output: content changes names, so cache these forever.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
-# The HTML shell points at the current hashes; never pin it.
 /
   Cache-Control: no-cache
 
