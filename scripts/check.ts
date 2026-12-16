@@ -194,17 +194,38 @@ if (
 ) {
   issues.push('a daily drill does not clear its reset-path card')
 }
-const lessonProgress = (stars: number) => ({
+const lessonProgress = (stars: Record<string, number>) => ({
   ...emptyStore,
-  lessons: { 'home-base': { stars, bestWpm: 20, bestAccuracy: 99, attempts: 1, lastAt: 1 } },
+  lessons: Object.fromEntries(
+    Object.entries(stars).map(([id, count]) => [
+      id,
+      { stars: count, bestWpm: 20, bestAccuracy: 99, attempts: 1, lastAt: 1 },
+    ]),
+  ),
 })
-const oneStar = pathProgress(lessonProgress(1))
+const oneStar = pathProgress(lessonProgress({ 'home-base': 1 }))
 if (oneStar.done !== 0 || oneStar.next?.id !== RESET_PATH[0].id) {
   issues.push('a one-star lesson cleared its reset-path card; the course pass is two stars')
 }
-const twoStars = pathProgress(lessonProgress(2))
+const twoStars = pathProgress(lessonProgress({ 'home-base': 2 }))
 if (twoStars.done !== 1 || twoStars.next?.id !== RESET_PATH[1].id) {
   issues.push('a two-star lesson did not clear only its own reset-path card')
+}
+const rowsStep = RESET_PATH.find((step) => step.id === 'rows')
+const rowsLessons = rowsStep?.lessonIds
+if (!rowsStep || !rowsLessons || rowsLessons.length !== 2) {
+  issues.push('reset path lost its two-lesson rows card')
+} else {
+  const [first, second] = rowsLessons
+  if (
+    stepDone(rowsStep, lessonProgress({ [first]: 2, [second]: 1 })) ||
+    stepDone(rowsStep, lessonProgress({ [first]: 1, [second]: 2 }))
+  ) {
+    issues.push('a two-lesson card cleared while one lesson stayed at one star')
+  }
+  if (!stepDone(rowsStep, lessonProgress({ [first]: 2, [second]: 2 }))) {
+    issues.push('a two-lesson card stayed open with both lessons at two stars')
+  }
 }
 
 if (dayKey(new Date(2026, 11, 3).getTime()) !== '2026-12-03') {
