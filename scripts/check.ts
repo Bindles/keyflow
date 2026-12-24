@@ -12,11 +12,11 @@ import {
   streakPoints,
 } from '../src/fun/scoring'
 import { LANE_INDEX, LANES, SONGS, buildChart, type Song } from '../src/fun/songs'
-import { buildDrill, dailyDrill } from '../src/lib/drill'
+import { POOLS, buildDrill, dailyDrill, missedDrill } from '../src/lib/drill'
 import { RESET_PATH, pathProgress, stepDone } from '../src/data/path'
 import { STRICT_DRILL, benchSnippet } from '../src/data/snippets'
 import { MAX_BACKUP_BYTES, encodeBackup, parseBackup } from '../src/lib/backup'
-import { fingerForChar } from '../src/lib/fingers'
+import { fingerForChar, keyDelayList } from '../src/lib/fingers'
 import { dayKey, isTestRun } from '../src/lib/format'
 import { EN, LOCALES, isLocale, resolveLocale, translate } from '../src/lib/i18n'
 import { dictionary as es } from '../src/locales/es'
@@ -50,6 +50,7 @@ for (const lesson of LESSONS) {
   if (ids.has(lesson.id)) issues.push(`duplicate lesson id ${lesson.id}`)
   ids.add(lesson.id)
   if (!text.trim()) issues.push(`${lesson.id}: empty text`)
+  if (text.trim().length < 140) issues.push(`${lesson.id}: lesson text is too thin`)
   if (lesson.focus.length === 0) issues.push(`${lesson.id}: no focus keys`)
   if (lesson.targetAccuracy < 90 || lesson.targetAccuracy > 100) {
     issues.push(`${lesson.id}: odd accuracy target`)
@@ -84,7 +85,40 @@ const home = buildDrill({}, 320, 'foundations').code
 const code = buildDrill({}, 230, 'code').code
 if (/[{}]|const |console\./.test(prose)) issues.push('everyday drill leaked code tokens')
 if (/[^asdfghjkl; .\n]/.test(home)) issues.push('foundations drill leaked non-home-row keys')
-if (!/const|function|SELECT|=>/.test(code)) issues.push('code drill is missing code')
+if (!/const |function |SELECT |=>/.test(POOLS.code.join('\n'))) {
+  issues.push('code drill is missing code')
+}
+if (prose.length < 480 || home.length < 320 || code.length < 230) {
+  issues.push('a drill pool is too thin to fill its target without repeating lines')
+}
+for (const [track, pool] of Object.entries(POOLS)) {
+  if (new Set(pool).size !== pool.length) issues.push(`${track}: duplicate drill content`)
+  for (const entry of pool) {
+    if (!entry.trim() || entry !== entry.trim()) issues.push(`${track}: malformed drill content`)
+    if (/[^\x20-\x7e]/.test(entry)) issues.push(`${track}: non-ascii drill content`)
+  }
+}
+if (
+  POOLS.foundations.length < 32 ||
+  POOLS.foundations.some((line) => /[^asdfghjkl; ]/.test(line)) ||
+  POOLS.foundations.join('').length < 800
+) {
+  issues.push('the foundations drill pool is too thin')
+}
+if (
+  POOLS.everyday.length < 48 ||
+  POOLS.everyday.some((line) => line.length < 40) ||
+  POOLS.everyday.join('').length < 4000
+) {
+  issues.push('the everyday drill pool lacks detailed content')
+}
+if (
+  POOLS.code.length < 48 ||
+  POOLS.code.some((line) => line.length > 78 || line.includes('\n')) ||
+  POOLS.code.join('').length < 2400
+) {
+  issues.push('the code drill pool lacks detailed content')
+}
 
 const indent = createSession({
   id: 'indent',
@@ -274,6 +308,90 @@ if (!/[{}();[\]]/.test(bench.code)) issues.push('the bench has no code symbols')
 if (benchSnippet().code !== bench.code) issues.push('the bench code is not stable')
 if (!daily.focus?.length || daily.focus[0] !== 'q') {
   issues.push('the daily drill did not start from the weakest key')
+}
+
+// A missed-key drill uses only that run's missed keys, most missed first, and stays short.
+const missed = missedDrill(
+  {
+    q: { hits: 2, misses: 3, ms: 200 },
+    f: { hits: 8, misses: 2, ms: 800 },
+    j: { hits: 4, misses: 1, ms: 400 },
+    k: { hits: 6, misses: 0, ms: 500 },
+  },
+  'code',
+)
+if (missed.lang !== 'drill' || missed.focus?.join('|') !== 'q|f|j') {
+  issues.push('the missed-key drill did not use only this run’s missed keys, most missed first')
+}
+if (
+  !missed.code ||
+  missedDrill({ q: { hits: 2, misses: 3, ms: 0 } }, 'code', 40).code.length > 140
+) {
+  issues.push('the missed-key drill is not a short drill')
+}
+if (
+  missed.title !== 'rematch: q f j' ||
+  missed.rematch?.q !== 3 ||
+  missed.rematch?.f !== 2 ||
+  missed.rematch?.j !== 1 ||
+  Object.keys(missed.rematch ?? {}).includes('k') ||
+  !missed.code.includes('j')
+) {
+  issues.push('the missed-key drill rematch targets do not match the missed keys')
+}
+
+// A missed-key drill takes its text from the lesson's track, so prose stays prose.
+const missedFoundations = missedDrill(
+  {
+    s: { hits: 2, misses: 3, ms: 200 },
+    l: { hits: 8, misses: 1, ms: 400 },
+    space: { hits: 6, misses: 2, ms: 300 },
+  },
+  'foundations',
+)
+const missedEveryday = missedDrill(
+  {
+    e: { hits: 2, misses: 3, ms: 200 },
+    ',': { hits: 8, misses: 2, ms: 400 },
+    '.': { hits: 5, misses: 2, ms: 300 },
+    space: { hits: 9, misses: 1, ms: 300 },
+  },
+  'everyday',
+)
+if (missedFoundations.lang !== 'drill' || /[^asdfghjkl; \n]/.test(missedFoundations.code)) {
+  issues.push('a foundations missed-key drill leaked keys outside the home row')
+}
+if (missedFoundations.title !== 'rematch: s space l' || missedFoundations.rematch?.s === undefined) {
+  issues.push('a foundations missed-key drill lost its missed title or target')
+}
+if (/[{}]|const |function |console\.|=>|SELECT/.test(missedEveryday.code)) {
+  issues.push('an everyday missed-key drill opened a code snippet')
+}
+if (missedEveryday.title !== 'rematch: e , . space' || missedEveryday.rematch?.[','] === undefined) {
+  issues.push('an everyday missed-key drill lost its missed title or target')
+}
+
+// The Progress delay view ranks stored ms per hit, ignores misses, and needs 5 hits.
+const delayKeys = {
+  slow: { hits: 4, misses: 0, ms: 1000 },
+  a: { hits: 5, misses: 1, ms: 1000 },
+  b: { hits: 10, misses: 0, ms: 1000 },
+  zero: { hits: 5, misses: 0, ms: 0 },
+  miss: { hits: 0, misses: 5, ms: 500 },
+}
+const delays = keyDelayList(delayKeys)
+if (
+  delays.length !== 2 ||
+  delays[0]?.key !== 'a' ||
+  delays[0].latency !== 200 ||
+  delays[1]?.key !== 'b' ||
+  delays[1].latency !== 100
+) {
+  issues.push('the per-key delay view did not average hits or rank the slowest first')
+}
+const topDelay = keyDelayList(delayKeys, 5, 1)
+if (topDelay.length !== 1 || topDelay[0]?.key !== 'a') {
+  issues.push('the per-key delay view ignored its hit floor or limit')
 }
 
 // A freeze bridges exactly one missed day, then clears after a week.

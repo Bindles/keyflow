@@ -201,6 +201,29 @@ export function keyAccuracy(keys: Record<string, KeyDelta>): Map<string, number>
   return map
 }
 
+export interface KeyDelay {
+  key: string
+  hits: number
+  latency: number
+}
+
+/** Slowest keys first, using the average delay stored for each hit. */
+export function keyDelayList(
+  keys: Record<string, KeyDelta>,
+  minHits = 5,
+  limit = 6,
+): KeyDelay[] {
+  return Object.entries(keys)
+    .map(([key, delta]) => ({
+      key,
+      hits: delta.hits,
+      latency: delta.hits > 0 ? delta.ms / delta.hits : 0,
+    }))
+    .filter((entry) => entry.hits >= minHits && entry.latency > 0)
+    .sort((a, b) => b.latency - a.latency || b.hits - a.hits)
+    .slice(0, limit)
+}
+
 export function displayKey(char: string | undefined): string {
   if (!char) return ''
   if (char === ' ') return 'space'

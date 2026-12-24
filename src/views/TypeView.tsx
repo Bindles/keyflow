@@ -12,9 +12,10 @@ import { useLocale } from '../lib/useLocale'
 import type { KeyDelta, Session } from '../lib/typing'
 import type { Lang, View } from '../lib/types'
 
-type DrillIntent = 'weak' | 'daily' | 'strict' | 'bench'
+type DrillIntent = 'weak' | 'daily' | 'strict' | 'bench' | Snippet
 
 function drillSnippet(kind: DrillIntent, keys: Record<string, KeyDelta>): Snippet {
+  if (typeof kind === 'object') return kind
   if (kind === 'daily') return dailyDrill(keys)
   if (kind === 'strict') return STRICT_DRILL
   if (kind === 'bench') return benchSnippet()
@@ -73,13 +74,15 @@ export function TypeView({
     // request made while this view is mounted (the Alt+0 shortcut) still has
     // to replace the current snippet before the intent is consumed.
     const matches =
-      initialDrill === 'strict'
-        ? snippet.id === STRICT_DRILL.id
-        : initialDrill === 'bench'
-          ? snippet.id === 'bench-2min'
-          : initialDrill === 'daily'
-            ? snippet.id.startsWith('daily-')
-            : snippet.lang === 'drill' && !snippet.limitMs && snippet.id !== STRICT_DRILL.id
+      typeof initialDrill === 'object'
+        ? snippet === initialDrill
+        : initialDrill === 'strict'
+          ? snippet.id === STRICT_DRILL.id
+          : initialDrill === 'bench'
+            ? snippet.id === 'bench-2min'
+            : initialDrill === 'daily'
+              ? snippet.id.startsWith('daily-')
+              : snippet.lang === 'drill' && !snippet.limitMs && snippet.id !== STRICT_DRILL.id
     if (!matches) load(drillSnippet(initialDrill, store.keys))
     onDrillIntent()
   }, [initialDrill, load, onDrillIntent, snippet, store.keys])
@@ -90,18 +93,26 @@ export function TypeView({
   const timed = Boolean(snippet.limitMs)
   const daily = snippet.id.startsWith('daily-')
   const bench = snippet.id === 'bench-2min'
+  const rematch = Boolean(snippet.rematch)
 
   const chrome = (
     <>
       <div className="hero">
-        <span className="kicker">{daily ? t('dash.daily') : 'Coding speed lab'}</span>
+        <span className="kicker">
+          {daily ? t('dash.daily') : rematch ? 'Payback round' : 'Coding speed lab'}
+        </span>
         <h1>
-          {daily ? t('dash.dailyMain') : 'Your hands are the slowest part of the pipeline.'}
+          {daily
+            ? t('dash.dailyMain')
+            : rematch
+              ? 'The keys that got you are back.'
+              : 'Your hands are the slowest part of the pipeline.'}
         </h1>
         {!daily && (
           <p>
-            A timed test on real code, a record of every run, and the honest math on what faster
-            typing is worth in hours. No account. Nothing leaves this browser.
+            {rematch
+              ? 'Hit each target to clear it. Finish the drill for a clean payback.'
+              : 'A timed test on real code, a record of every run, and the honest math on faster typing. No account. Nothing leaves this browser.'}
           </p>
         )}
       </div>
@@ -154,8 +165,8 @@ export function TypeView({
       </div>
       {strict && (
         <div className="chart-sub">
-          Strict drill: press the correct key and the Shift key on the other hand. Keyflow cannot
-          check which finger you use.
+          Strict drill: press the correct key and the opposite-hand Shift. Keyflow cannot check
+          your finger.
         </div>
       )}
     </>
@@ -173,11 +184,13 @@ export function TypeView({
         <span className="code-lang">
           {snippet.limitMs
             ? `${snippet.limitMs / 1000}s`
-            : strict
-              ? 'strict'
-              : lang === 'drill'
-                ? 'weak keys'
-                : lang}
+                          : strict
+                ? 'strict'
+                : rematch
+                  ? 'payback'
+                  : lang === 'drill'
+                    ? 'weak keys'
+                    : lang}
         </span>
       }
       after={timed ? undefined : <Pipeline />}
@@ -186,10 +199,16 @@ export function TypeView({
         const prevBest = store.results
           .filter((run) => run.id !== done.result?.id && isTestRun(run))
           .reduce((best, run) => Math.max(best, run.wpm), 0)
+        const payback =
+          snippet.rematch &&
+          Object.entries(snippet.rematch).every(
+            ([key, need]) => (done.keys[key]?.hits ?? 0) >= need,
+          )
         return (
           <ResultPanel
             result={done.result}
             prevBest={prevBest}
+            payback={Boolean(payback)}
             onNext={nextTest}
             onDrill={() => chooseLang('drill')}
             onImpact={() => onNavigate('impact')}

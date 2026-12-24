@@ -117,6 +117,10 @@ export function TypingRunner({
   if (session.result && renderResult) return <>{renderResult(session)}</>
 
   const combo = session.combo
+  const targets = snippet.rematch ? Object.entries(snippet.rematch) : []
+  const cleared =
+    targets.length > 0 &&
+    targets.every(([key, need]) => (session.keys[key]?.hits ?? 0) >= need)
   const lesson = mode === 'lesson'
   const hint = lesson ? (
     <>
@@ -149,7 +153,7 @@ export function TypingRunner({
           <span className="live-value">{clock(live.seconds)}</span>
           <span className="live-label">{t('run.time')}</span>
         </div>
-        {combo >= 10 && (
+        {combo >= (targets.length ? 5 : 10) && (
           <span className={`combo-pill ${combo >= 50 ? 'hot' : combo >= 25 ? 'warm' : ''}`}>
             <b>x{combo}</b> {comboLabel(combo)}
           </span>
@@ -169,6 +173,24 @@ export function TypingRunner({
                   })}
         </div>
       </div>
+
+      {targets.length > 0 && (
+        <div className="chart-sub drill-keys" style={{ marginBottom: 12 }} aria-live="polite">
+          <span className={cleared ? 'chip good' : 'chart-title'}>
+            {cleared ? 'Payback complete!' : 'Payback targets'}
+          </span>
+          {targets.map(([key, need]) => {
+            const hits = Math.min(session.keys[key]?.hits ?? 0, need)
+            const done = hits >= need
+            return (
+              <span className={done ? 'chip good' : 'chip'} key={key}>
+                {done ? '✓ ' : ''}
+                {key === 'space' ? '␣' : key} {hits}/{need}
+              </span>
+            )
+          })}
+        </div>
+      )}
 
       <CodeSurface
         session={session}

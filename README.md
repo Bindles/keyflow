@@ -90,10 +90,10 @@ note judged by timing and by finger.
 Keyflow teaches touch typing with a real course rather than a timer.
 
 - **Three tracks.** Foundations starts on the home row and builds the movement
-  one key at a time (16 lessons). Everyday typing works on prose (11 lessons).
-  The code track covers syntax-shaped text, brackets and indentation (18
+  one key at a time (21 lessons). Everyday typing works on prose (18 lessons).
+  The code track covers syntax-shaped text, brackets and indentation (21
   lessons).
-- **45 lessons and 8,274 characters of practice text**, checked for finger
+- **60 lessons and 18,360 characters of practice text**, checked for finger
   mapping and printable ASCII by the repository's own check script.
 - **A real baseline.** Onboarding measures a short home-row passage, then turns
   that score into a plan: track, daily goal, finger guide and a first lesson.
@@ -101,7 +101,11 @@ Keyflow teaches touch typing with a real course rather than a timer.
   it, and the guide highlights that finger on the next key.
 - **Adaptive review.** The store keeps per-key accuracy and timing, so review
   drills target the keys that actually cost time instead of repeating a fixed
-  list.
+  list. Lesson results with errors offer a short “Payback round” drill built
+  from the keys you missed in that track’s own text (home-row words, prose or
+  code) and drawn from a deep pool of polished practice lines: live target chips
+  track the keys that beat you, and a full clear earns a Payback complete result
+  with confetti.
 - **A one-button daily drill.** The course home has one button that starts a
   timed 60-second set built from your weakest keys. The clock ends the run, so
   the length is the same for a fast and a slow typist.
@@ -112,7 +116,8 @@ Keyflow teaches touch typing with a real course rather than a timer.
   and accuracy target; a first pass earns full XP, a personal best earns less,
   and repeats earn a small practice reward.
 - **Progress you can inspect.** A speed trend, a language split, a weak-key map,
-  finger accuracy and a run log. Lesson runs stay out of the test benchmarks.
+  finger accuracy, a per-key delay view and a run log. Lesson runs stay out of
+  the test benchmarks.
 - **Time saved.** A small model converts current speed into minutes a day and
   hours a year, with assumptions you can tune.
 - **Games that teach the same hands.** Rhythm Run is a falling-note game on the
@@ -217,10 +222,10 @@ lesson declares:
 | `target` | Speed and accuracy needed for three stars |
 | `stars` | Per-star thresholds used by the grader |
 
-`bun run check` walks all 45 lessons and fails if a lesson id repeats, a focus key
-never appears in its text, a character has no finger mapping, or a character
-falls outside printable ASCII. That is how the content stayed at 8,274
-characters the finger model can explain.
+`bun run check` walks all 60 lessons and fails if a lesson id repeats, a focus key
+never appears in its text, a lesson text is under 140 characters, a character has
+no finger mapping, or a character falls outside printable ASCII. That is how the
+content grew to 18,360 characters the finger model can explain.
 
 ## The finger guide and adaptive review
 
@@ -347,7 +352,7 @@ src/
     course/               dashboard, path, method sections
     LessonView.tsx        lesson intro, run, result
     TypeView.tsx          standalone typing test
-    ProgressView.tsx      trends, key map, run log, data panel
+    ProgressView.tsx      trends, key stats, finger map, run log, data panel
     ImpactView.tsx        time-saved model
     FunView.tsx           game hub
     SetupWizard.tsx       four-step onboarding
@@ -401,7 +406,7 @@ the list is in the order the app runs.
    and the drills both read it.
 10. **`src/lib/progress.ts`** — grading, XP, levels, streaks and trends.
 11. **`src/lib/results.ts`** — one run into six metrics and a timeline.
-12. **`src/lib/drill.ts`** — weak keys into practice text.
+12. **`src/lib/drill.ts`** — weak and missed keys into practice text.
 13. **`src/fun/songs.ts`** → `rhythm.ts` → `audio.ts` → `scoring.ts` — chart
     data, the clock and key judge, the synth, and the points. The three games are
     thin views over those four files.
@@ -523,7 +528,7 @@ of taste.
 | Accounts, sync or a cloud store | A typing course does not need an identity. A JSON export covers moving between browsers. |
 | A service worker and an installable app | Cache invalidation is its own project, and the app works offline once loaded. A reload needs the server, and the app says so. |
 | A separate result chunk | Measured at about 1.2 kB, and a manual chunk is preloaded into the first visit. The shared run chunk is smaller for a new visitor. |
-| Translating the lesson text | 8,274 characters times three is a content project, and every typo would become a translation bug. The interface is translated instead. |
+| Translating the lesson text | 18,360 characters times three is a content project, and every typo would become a translation bug. The interface is translated instead. |
 | A touch typing path | A phone keyboard cannot teach touch typing. The app shows an honest note on coarse pointers and supports a paired hardware keyboard. |
 | An HTML escape hatch | `dangerouslySetInnerHTML` would remove React's escaping from the one product that shows user-shaped text. It is banned by the guard. |
 | Playwright as a dependency | The Chromium release path uses the DevTools protocol and no package. Firefox and WebKit load Playwright from an outside folder only when asked. |
@@ -592,19 +597,19 @@ the result is a smoke test, not a baseline.
 ## Budgets
 
 All sizes are gzip bytes at level 9. "Initial" means what `dist/index.html` loads
-before any interaction. Measured on 2026-12-14.
+before any interaction. Measured on 2026-12-17.
 
 | Budget | Limit | Current |
 | --- | ---: | ---: |
-| Initial JS | 93 kB | 87.8 kB |
+| Initial JS | 94 kB | 93.0 kB |
 | Initial CSS | 10 kB | 9.4 kB |
 | Initial HTML | 3 kB | 0.8 kB |
-| Initial total | 103 kB | 97.2 kB |
-| Total JS, all lazy chunks | 139 kB | 138.5 kB |
+| Initial total | 103 kB | 102.4 kB |
+| Total JS, all lazy chunks | 150 kB | 148.9 kB |
 | Total CSS, all chunks | 14 kB | 14.0 kB |
-| Largest single JS chunk | 93 kB | 87.8 kB |
+| Largest single JS chunk | 94 kB | 93.0 kB |
 | JS/CSS assets | 20 | 20 |
-| Total shipped gzip | 154 kB | 153.6 kB |
+| Total shipped gzip | 165 kB | 163.9 kB |
 
 The budgets are enforced by `bun scripts/guard.ts`, which measures every shipped
 byte and fails the build on a violation. They are not targets to grow into.
@@ -618,6 +623,9 @@ smaller option was not enough.
 | 2026-12-07 | All JS 125 → 126 kB | 26 bytes of headroom after the accessibility pass; an audit found no removable weight |
 | 2026-12-10 | Initial JS 90 → 93, total 100 → 102, all JS 126 → 132, largest 90 → 92, shipped 140 → 147, assets 16 → 18 | English, Spanish and German interface; translated text cannot be tree-shaken |
 | 2026-12-10 | Initial total 102 → 103, all JS 132 → 135, largest 92 → 93, shipped 147 → 150 | Lesson intro, typing screen and result screen moved into the dictionaries |
+| 2026-12-17 | All JS 139 → 140, shipped 154 → 155 kB | Payback round mini-game in the missed-key drill adds 0.6 kB for the cue line, live target chips and cleared-board result; no dependency, schema, CSS or asset |
+| 2026-12-17 | All JS 140 → 144, shipped 155 → 159 kB | Deeper drill text pools (43 home-row phrases, 86 prose passages, 76 code lines; 11,930 characters) add 4.0 kB to the entry; initial JS/total stay inside their fixed limits; no dependency, schema, CSS or asset |
+| 2026-12-17 | Initial JS 93 → 94, largest 93 → 94, all JS 144 → 150, shipped 159 → 165 kB | Course grew to 60 lessons and 18,360 characters (15 new lessons plus deeper texts): the lesson text chunk adds 4.7 kB and the new lesson metadata adds 1.0 kB to the entry; no dependency, schema, CSS or asset |
 
 A silent raise, a suppression, or a skipped check is a bug, not a release.
 
@@ -829,8 +837,8 @@ indentation, and Tab skips indentation in any lesson.
 **Does it work on a phone?** You can read it on a phone, and a paired hardware
 keyboard works once the code surface is focused. There is no touch typing path.
 
-**How big is it?** About 153.6 kB gzip for everything: 87.8 kB of initial
-JavaScript, 9.4 kB of initial CSS, 0.8 kB of HTML (97.2 kB initial in total),
+**How big is it?** About 163.9 kB gzip for everything: 93.0 kB of initial
+JavaScript, 9.4 kB of initial CSS, 0.8 kB of HTML (102.4 kB initial in total),
 and the rest in lazy chunks, including the Spanish and German dictionaries and
 the reset path. The guard test
 fails the build if a limit is crossed.
@@ -870,7 +878,7 @@ fails the build if a limit is crossed.
 **MIT.** The full text is in [LICENSE](LICENSE).
 [LICENSE-SCOPE.md](LICENSE-SCOPE.md) names what it covers.
 
-The licence covers the whole repository, not only the program: the 45 lessons and
+The licence covers the whole repository, not only the program: the 60 lessons and
 their practice text, the drill and review rules, the interface copy in English,
 Spanish and German, the project site and blog copy, the screenshots in
 `docs/images/`, and the music arrangements synthesised in the games. All of it was

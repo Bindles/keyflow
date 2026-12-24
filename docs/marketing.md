@@ -9,12 +9,12 @@ pass. Nothing in this file promises a speed outcome or field performance.
 ## Positioning
 
 Keyflow is a typing course for people who want to get better at typing without
-creating an account. It is small on purpose: about 150 kB gzip in total, one
+creating an account. It is small on purpose: about 165 kB gzip in total, one
 initial route, no network calls, no analytics, no sync. The interface ships in
 English, Spanish, and German.
 
 It is not a typing test with a leaderboard, and it is not a school. It is a
-course with a baseline, a plan, 45 lessons, a finger guide, review that targets
+course with a baseline, a plan, 60 lessons, a finger guide, review that targets
 your weak keys, and a private record of every run you finish.
 
 ## Fact sheet
@@ -24,7 +24,7 @@ Copy-paste facts. Every number below is in the repository or on the live site.
 | Field | Value |
 | --- | --- |
 | Name | Keyflow |
-| One line | A local-only typing course that fits in 150 kB. |
+| One line | A local-only typing course that fits in 165 kB. |
 | Site | https://keyflow-qc9rul.freebuff.site/ |
 | App | https://keyflow-qc9rul.freebuff.site/app/ |
 | Mirror | https://bindles.github.io/keyflow/ |
@@ -32,13 +32,13 @@ Copy-paste facts. Every number below is in the repository or on the live site.
 | Maker | bindles on GitHub |
 | Price | Free to use, no account |
 | Licence | MIT for the code, the lesson text and the interface copy |
-| Size | 153.6 kB gzip in total; 97.2 kB initial payload; 87.8 kB initial JS |
-| Lessons | 45 across three tracks; 8,274 characters of practice text |
+| Size | 163.9 kB gzip in total; 102.4 kB initial payload; 93.0 kB initial JS |
+| Lessons | 45 across three tracks; 18,360 characters of practice text |
 | Languages | English, Spanish and German interface; the practice text is English |
 | Platform | A current browser and a physical keyboard |
 | Data | Three local keys, JSON export and import, two-step erase |
 | Network | No requests after the assets load |
-| Proof | Eight release steps in Chromium, Firefox and WebKit; budget and link guards on every build |
+| Proof | Nine-step release path in Chromium; the first eight also passed in Firefox and WebKit; budget and link guards on every build |
 | Press images | Six 1440×900 PNGs, a 1200×630 social card, and a 25.8 s silent lesson clip |
 | Contact | Open an issue on the repository |
 
@@ -47,16 +47,16 @@ Copy-paste facts. Every number below is in the repository or on the live site.
 Pick one per placement; do not stack them.
 
 - Learn to type, for real. No account, no cloud, no nonsense.
-- A typing course that fits in 150 kB.
+- A typing course that fits in 165 kB.
 - A typing course that lives in your browser and stays there.
 - Your hands, your progress, your machine.
 - Small app. Real course. Private by default.
-- 45 lessons, three tracks, zero network calls from the app.
+- 60 lessons, three tracks, zero network calls from the app.
 
 ## Short description (50 words)
 
 Keyflow is a local-only typing course. Take a short baseline, get a plan, and
-work through 45 lessons across three tracks with a live finger guide and review
+work through 60 lessons across three tracks with a live finger guide and review
 that targets your weak keys. Progress, games, and time-saved estimates live in
 your browser. No account, no sync, no analytics.
 
@@ -66,8 +66,8 @@ Keyflow is a typing course that runs entirely in your browser. A four-step setup
 measures a short baseline, then turns it into a plan: a track, a daily goal, a
 finger guide, and a first lesson that fits your hands.
 
-The course covers foundations, everyday typing, and code across 45 lessons and
-8,274 characters of practice text. Every key is mapped to the finger that should
+The course covers foundations, everyday typing, and code across 60 lessons and
+18,360 characters of practice text. Every key is mapped to the finger that should
 press it, and the guide highlights that finger on the next key. Review drills are
 built from your own weak keys, so practice follows your mistakes instead of a
 fixed list.
@@ -76,16 +76,16 @@ Progress is local and inspectable: a speed trend, a key map, a run log, stars an
 XP, and a small model that turns current speed into hours a year. You can export a
 backup, import it in another browser, or erase everything in two steps.
 
-No account, no sync. The app makes no network call of its own. The whole app ships in about 150 kB.
+No account, no sync. The app makes no network call of its own. The whole app ships in about 165 kB.
 
 ## Product Hunt style blurb
 
 **Name:** Keyflow
 
-**Tagline:** A local-only typing course that fits in 150 kB.
+**Tagline:** A local-only typing course that fits in 165 kB.
 
 **Short pitch:** Keyflow teaches touch typing with a real course instead of a
-timer: a baseline, a plan, 45 lessons across three tracks, a live finger guide,
+timer: a baseline, a plan, 60 lessons across three tracks, a live finger guide,
 and adaptive review. Everything stays in your browser.
 
 **Description:**
@@ -123,7 +123,7 @@ budgets, the storage schema, or why the result screen is not its own chunk.
 
 Five short posts. No hashtag spam; add one tag only if the platform needs it.
 
-1. Shipped a typing course that fits in 150 kB. 45 lessons, three tracks, a finger
+1. Shipped a typing course that fits in 165 kB. 60 lessons, three tracks, a finger
    guide, a one-minute daily drill, and a private record of every run. No account.
    No network calls. Source and numbers in the repo.
 
@@ -139,9 +139,10 @@ Five short posts. No hashtag spam; add one tag only if the platform needs it.
    rows and keeping the header in the DOM for screen readers. Small lesson, good
    habit: test the narrow case with a number, not a screenshot.
 
-5. The same release path now runs in Chromium, Firefox, and WebKit. Eight of
-   eight steps in each. The only difference was how each engine words a failed dynamic
-   import, which is exactly the kind of thing one browser hides.
+5. The same release path now runs in Chromium, Firefox, and WebKit. The first
+   eight steps pass in all three engines. The only difference was how each engine
+   words a failed dynamic import, which is exactly the kind of thing one browser
+   hides.
 
 ## Email announcement
 
@@ -151,7 +152,7 @@ Hi,
 
 I built Keyflow, a typing course that runs entirely in your browser.
 
-It has a short baseline, a plan that fits your week, 45 lessons across
+It has a short baseline, a plan that fits your week, 60 lessons across
 foundations, everyday typing, and code, a live finger guide, and review that
 targets the keys costing you time. There is also a standalone typing test, a
 time-saved estimate, and three small games that use the same hands.
@@ -160,11 +161,11 @@ There is no account and no network activity. Your progress is one versioned
 document in this browser; you can export it as a file, import it elsewhere, or
 erase it in two steps.
 
-The app ships in about 150 kB gzip, with English, Spanish, and German interface
+The app ships in about 165 kB gzip, with English, Spanish, and German interface
 text, including the lessons: the intro, the typing screen and the result screen.
 The repository includes the course data, the storage schema, the test scripts,
-and an eight-step browser acceptance run that passed in Chromium, Firefox, and
-WebKit.
+and a nine-step browser acceptance run in Chromium; the first eight also passed
+in Firefox and WebKit.
 
 Try it, break it, and tell me what is missing.
 
@@ -267,8 +268,8 @@ pretending.
 
 **How big is it?**
 
-About 153.6 kB gzip for everything: 87.8 kB of initial JavaScript, 9.4 kB of
-initial CSS, 0.8 kB of HTML (97.2 kB initial in total), and the rest in lazy
+About 163.9 kB gzip for everything: 93.0 kB of initial JavaScript, 9.4 kB of
+initial CSS, 0.8 kB of HTML (102.4 kB initial in total), and the rest in lazy
 chunks (including the Spanish and German interface dictionaries, the games and
 the reset path). The exact
 table is in the README, and the guard fails the build if a limit is crossed.
@@ -287,7 +288,7 @@ and it would make the product bigger than the problem.
 **Is it open source?**
 
 Yes, under the MIT licence. `LICENSE` is the standard MIT text, and
-`LICENSE-SCOPE.md` names what it covers: the code, the 45 lessons and their
+`LICENSE-SCOPE.md` names what it covers: the code, the 60 lessons and their
 practice text, the interface copy in three languages, the screenshots and the
 music arrangements. The only exception is a few traditional
 typing pangrams, which were never anyone's property. Keep the copyright line
@@ -307,7 +308,7 @@ events and passes in Chromium, Firefox and WebKit. What is not verified is liste
 on the site: Safari on real hardware, real phones, screen readers and edge
 headers.
 
-**Why care about 150 kB?**
+**Why care about 165 kB?**
 
 Bytes are the part of performance a small project can control completely. A hard
 budget turns "should we add this?" into a measurement, and it keeps the page
@@ -322,13 +323,14 @@ or a network API.
 **Can I add my own lessons?**
 
 Yes, in the repository: `src/data/course.ts`, then `bun run check`. The check will
-reject a duplicate id, a focus key that is missing from the text, a character
-without a finger mapping, or anything outside printable ASCII. There is no
+reject a duplicate id, a focus key that is missing from the text, a lesson text
+under 140 characters, a character without a finger mapping, or anything outside
+printable ASCII. There is no
 in-app lesson editor, and none is planned.
 
 **Why is the interface translated but not the lessons?**
 
-8,274 characters times three languages is a content project, and every typo would
+18,360 characters times three languages is a content project, and every typo would
 become a translation bug. The interface is what a learner meets before they type,
 so that is what ships in three languages.
 
@@ -449,7 +451,7 @@ post below is written for its room.
 **Title** (55 characters):
 
 ```
-Show HN: Keyflow – a local-only typing course in 150 kB
+Show HN: Keyflow – a local-only typing course in 165 kB
 ```
 
 **Body:**
@@ -459,7 +461,7 @@ I built Keyflow: a typing course that runs in the browser and keeps your data
 there.
 
 What it does: a short baseline, then a plan with a track, a daily goal, a finger
-guide and a first lesson. 45 lessons in three tracks (foundations, everyday
+guide and a first lesson. 60 lessons in three tracks (foundations, everyday
 prose, code). Every key maps to a finger, and the guide lights the finger for the
 next key. Review drills are built from your own slow keys. There is a one-button
 daily drill: 60 seconds, built from the same slow keys, and a streak freeze that
@@ -471,7 +473,7 @@ two-step erase.
 
 Tech: React 19, Vite and TypeScript, and no other runtime dependency. Code and
 lesson text are MIT licensed. A guard script enforces gzip budgets on every
-shipped byte (153.6 kB total, 97.2 kB initial) and fails the build on a remote
+shipped byte (163.9 kB total, 102.4 kB initial) and fails the build on a remote
 URL or a network API. A nine-step browser path types a real lesson with real
 key events; the first eight also passed in Chromium, Firefox and WebKit.
 
@@ -501,14 +503,14 @@ screen says enough.
 **Title:**
 
 ```
-I built a typing course that keeps all your data in the browser (45 lessons, 3 tracks, no account)
+I built a typing course that keeps all your data in the browser (60 lessons, 3 tracks, no account)
 ```
 
 **Body:**
 
 ```
 I built Keyflow and it is now public. It is a typing course, not a typing test: a
-short baseline, then 45 lessons across foundations, everyday prose and code, with
+short baseline, then 60 lessons across foundations, everyday prose and code, with
 a finger guide that lights the finger for the next key.
 
 Things this sub may care about:
@@ -521,7 +523,7 @@ Things this sub may care about:
 - The result screen shows speed, accuracy and consistency. Stars come from each
   lesson's own target, not one global number.
 - Progress stays in your browser as one JSON document. Export, import, erase.
-- It is about 150 kB gzip in total, and the build fails if a byte budget is
+- It is about 165 kB gzip in total, and the build fails if a byte budget is
   crossed.
 - A one-button daily drill gives you 60 seconds on those weak keys. A streak
   freeze covers one missed day, then comes back after a seven-day chain.
@@ -548,7 +550,7 @@ subreddits on the same day.
 **Tagline** (46 characters):
 
 ```
-A local-only typing course that fits in 150 kB
+A local-only typing course that fits in 165 kB
 ```
 
 **Topics:** Productivity, Education, Privacy, Open Source.
@@ -591,7 +593,7 @@ small and the data local.
 
 It is React 19, Vite and TypeScript with no other runtime dependency, and the
 build enforces gzip budgets on every shipped byte. The whole app is about
-150 kB. I would rather tell you what is verified than what is promised: the
+165 kB. I would rather tell you what is verified than what is promised: the
 release path passes in Chromium, Firefox and WebKit, and the speed numbers come
 from one local machine, not from real users.
 
@@ -618,7 +620,7 @@ Copy these, then adjust to the question. Keep the numbers. Never guess.
 > Download the files and serve them yourself and it is not there.
 
 **"Is it open source?"**
-> Yes, MIT. The licence covers the code, the 45 lessons and the interface copy.
+> Yes, MIT. The licence covers the code, the 60 lessons and the interface copy.
 > Fork it, change it, run your own copy. Keep the copyright line.
 
 **"Why no accounts or sync?"**
@@ -626,7 +628,7 @@ Copy these, then adjust to the question. Keep the numbers. Never guess.
 > covers moving between browsers. Sync needs a server, a policy and a privacy
 > story, and it would make the product bigger than the problem.
 
-**"150 kB seems like a strange thing to care about."**
+**"165 kB seems like a strange thing to care about."**
 > Bytes are the part of performance a small project can control completely. A
 > hard budget turns "should we add this?" into a measurement. Every raise is
 > recorded with its reason in the repository.
@@ -642,8 +644,8 @@ Copy these, then adjust to the question. Keep the numbers. Never guess.
 > method section links the research it draws on, and it claims no more than that.
 
 **"Safari?"**
-> WebKit passed the same eight-step release path. Real Safari on real hardware is
-> not verified, and I list that gap on the site.
+> The first eight steps of the release path passed in WebKit. Real Safari on real
+> hardware is not verified, and I list that gap on the site.
 
 **"Colemak / Dvorak?"**
 > Not yet. The finger map assumes QWERTY, so the guide would point at the wrong

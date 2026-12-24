@@ -2,6 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { IconBolt, IconBook, IconChart, IconClock, IconFlame, IconSparkles } from './components/Icons'
 import { LoadingView } from './components/LoadingView'
+import type { Snippet } from './data/snippets'
 import { activityStreak, levelInfo, totalXp } from './lib/progress'
 import type { Locale } from './lib/i18n'
 import { useStorageStatus, useStore } from './lib/storage'
@@ -43,11 +44,11 @@ const NAV = [
   { id: 'impact' as const, label: 'nav.impact' as const, Icon: IconClock },
 ]
 
+type DrillIntent = 'weak' | 'daily' | 'strict' | 'bench' | Snippet
+
 export default function App() {
   const [view, setView] = useState<View>('course')
-  const [drillIntent, setDrillIntent] = useState<
-    'weak' | 'daily' | 'strict' | 'bench' | null
-  >(null)
+  const [drillIntent, setDrillIntent] = useState<DrillIntent | null>(null)
   const [funEpoch, setFunEpoch] = useState(0)
   const [courseEpoch, setCourseEpoch] = useState(0)
   const store = useStore()
@@ -88,7 +89,7 @@ export default function App() {
   // One intent for both entry points: the weak-key drill from Progress and the
   // timed daily drill from the course home.
   const openDrill = useCallback(
-    (kind: 'weak' | 'daily' | 'strict' | 'bench' = 'weak') => {
+    (kind: DrillIntent = 'weak') => {
       setDrillIntent(kind)
       navigate('type')
     },

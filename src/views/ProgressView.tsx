@@ -6,7 +6,7 @@ import { Pipeline } from '../components/Pipeline'
 import { IconArrowRight, IconChart, IconTarget, IconTrash } from '../components/Icons'
 import { LANG_COLORS, langLabel } from '../data/snippets'
 import { weakKeyList } from '../lib/drill'
-import { FINGER_INFO, fingerSummary } from '../lib/fingers'
+import { FINGER_INFO, fingerSummary, keyDelayList } from '../lib/fingers'
 import { avg, isLessonRun, isTestRun, num, relative } from '../lib/format'
 import { activityStreak } from '../lib/progress'
 import { clearHistory, useStore } from '../lib/storage'
@@ -22,6 +22,7 @@ export function ProgressView({
   const store = useStore()
   const [confirming, setConfirming] = useState(false)
   const [fingerView, setFingerView] = useState<'accuracy' | 'load'>('accuracy')
+  const [keyView, setKeyView] = useState<'accuracy' | 'delay'>('accuracy')
   const clearRef = useRef<HTMLButtonElement | null>(null)
   const cancelRef = useRef<HTMLButtonElement | null>(null)
   const wasConfirming = useRef(false)
@@ -66,7 +67,26 @@ export function ProgressView({
       }))
   }, [results])
 
-  const weak = useMemo(() => weakKeyList(store.keys, 4, 8).slice(0, 6), [store.keys])
+  const keyRows = useMemo(() => {
+    if (keyView === 'delay') {
+      const slow = keyDelayList(store.keys)
+      const top = slow[0]?.latency ?? 1
+      return slow.map((entry) => ({
+        key: entry.key,
+        width: Math.max(4, (entry.latency / top) * 100),
+        value: `${Math.round(entry.latency)}ms`,
+        note: `${entry.hits} hits`,
+      }))
+    }
+    return weakKeyList(store.keys, 4, 8)
+      .slice(0, 6)
+      .map((entry) => ({
+        key: entry.key,
+        width: Math.max(4, entry.accuracy),
+        value: `${Math.round(entry.accuracy)}%`,
+        note: `${entry.attempts} tries${entry.latency > 0 ? ` · ${Math.round(entry.latency)}ms` : ''}`,
+      }))
+  }, [keyView, store.keys])
   const fingers = useMemo(() => fingerSummary(store.keys), [store.keys])
   const fingerRows = useMemo(
     () =>
@@ -132,10 +152,7 @@ export function ProgressView({
             <IconChart size={26} />
           </div>
           <h2>No runs recorded yet</h2>
-          <p>
-            Take the first test and this page fills up: a speed trend, a language split, your
-            weakest keys and a running log of every attempt.
-          </p>
+          <p>Take the first test to fill this page: speed trend, language split, weakest keys and run log.</p>
           <button type="button" className="btn btn-primary" onClick={() => onNavigate('type')}>
             Take the first test
             <IconArrowRight size={15} />
@@ -154,10 +171,7 @@ export function ProgressView({
       <div className="hero compact">
         <span className="kicker">Progress</span>
         <h1>Small gains, compounding.</h1>
-        <p>
-          Every run is stored on this device: the trend, the language split and the keys that
-          slow you down.
-        </p>
+        <p>Every run is stored on this device. One number is a mood; a trend is a signal.</p>
       </div>
 
       <div className="kpis">
@@ -250,37 +264,62 @@ export function ProgressView({
         <div className="card card-pad">
           <div className="chart-head">
             <div>
-              <div className="chart-title">Your weakest keys</div>
-              <div className="chart-sub">accuracy per key, all recorded runs</div>
+              <div className="chart-title">
+                {keyView === 'delay' ? 'Slowest keys' : 'Your weakest keys'}
+              </div>
+              <div className="chart-sub">
+                {keyView === 'delay'
+                  ? 'average delay per key'
+                  : 'accuracy per key, all recorded runs'}
+              </div>
             </div>
-            <button type="button" className="btn btn-small" onClick={onDrill}>
-              <IconTarget size={14} />
-              Drill these
-            </button>
+            <div className="tabs" role="group" aria-label="Key stats view">
+              <button
+                type="button"
+                className="tab"
+                aria-pressed={keyView === 'accuracy'}
+                onClick={() => setKeyView('accuracy')}
+              >
+                Accuracy
+              </button>
+              <button
+                type="button"
+                className="tab"
+                aria-pressed={keyView === 'delay'}
+                onClick={() => setKeyView('delay')}
+              >
+                Delay
+              </button>
+            </div>
           </div>
-          {weak.length === 0 ? (
+          {keyRows.length === 0 ? (
             <p className="muted pad-top">
-              Not enough keystrokes yet. A couple more runs and the ranking appears here.
+              Type a couple more runs to fill this ranking.
             </p>
           ) : (
             <div className="keys">
-              {weak.map((entry) => (
+              {keyRows.map((entry) => (
                 <div className="key-row" key={entry.key}>
                   <kbd className="key-cap">
                     {entry.key === 'space' ? '␣' : entry.key === 'enter' ? '↵' : entry.key}
                   </kbd>
                   <div className="key-meter" aria-hidden="true">
-                    <i style={{ width: `${Math.max(4, entry.accuracy)}%` }} />
+                    <i style={{ width: `${entry.width}%` }} />
                   </div>
                   <span className="key-val">
-                    {Math.round(entry.accuracy)}%
-                    <small>
-                      {entry.attempts} tries
-                      {entry.latency > 0 ? ` · ${Math.round(entry.latency)}ms` : ''}
-                    </small>
+                    {entry.value}
+                    <small>{entry.note}</small>
                   </span>
                 </div>
               ))}
+            </div>
+          )}
+          {keyView === 'accuracy' && (
+            <div className="data-actions">
+              <button type="button" className="btn btn-small" onClick={() => onDrill()}>
+                <IconTarget size={14} />
+                Drill these
+              </button>
             </div>
           )}
         </div>
@@ -356,8 +395,8 @@ export function ProgressView({
             <div className="chart-title">Finger use</div>
             <div className="chart-sub">
               {fingerView === 'load'
-                ? 'share of keystrokes by the standard finger'
-                : 'accuracy for the keys each finger is responsible for · hover any key'}
+                ? 'share of keystrokes by finger'
+                : 'accuracy for the keys each finger owns · hover any key'}
             </div>
           </div>
           <div className="tabs" role="group" aria-label="Finger map view">
@@ -421,8 +460,8 @@ export function ProgressView({
           </p>
         )}
         <p className="finger-note">
-          {styleNote} This map groups keys by the standard 10-finger model. Space counts on the
-          left thumb. Keyflow cannot see which finger you actually used.
+          {styleNote} Keys follow the standard 10-finger model. Space is the left thumb. Keyflow
+          cannot see the finger you used.
         </p>
         <details className="pad-top">
           <summary>Desk setup check</summary>

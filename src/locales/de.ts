@@ -182,6 +182,7 @@ export const dictionary: Dictionary = {
   'result.nextTest': 'Nächster Test',
   'result.pushThree': 'Für 3 Sterne üben',
   'result.oneMore': 'Noch eine Wiederholung',
+  'result.drillMissed': 'Verfehlte Tasten üben',
   'metric.rawSpeed': 'Bruttotempo',
   'metric.consistency': 'Gleichmäßigkeit',
   'metric.errors': 'Fehler',

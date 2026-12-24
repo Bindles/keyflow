@@ -14,12 +14,14 @@ export function ResultPanel({
   onNext,
   onDrill,
   onImpact,
+  payback,
 }: {
   result: TestResult
   prevBest: number
   onNext: () => void
   onDrill: () => void
   onImpact: () => void
+  payback?: boolean
 }) {
   const { t } = useLocale()
   const tuned = useMemo(loadAssumptions, [])
@@ -44,6 +46,7 @@ export function ResultPanel({
       result={result}
       chips={
         <>
+          {payback && <span className="chip good">Payback complete!</span>}
           {delta > 0 ? (
             <span className="chip good">+{Math.round(delta)} vs your best</span>
           ) : prevBest > 0 ? (
@@ -58,14 +61,16 @@ export function ResultPanel({
       announcement={`Run complete. ${Math.round(result.wpm)} words per minute, ${formatAccuracy(
         result.accuracy,
       )} accuracy, ${result.errors} ${result.errors === 1 ? 'error' : 'errors'}.`}
-      celebration={prevBest === 0 || delta > 0}
+      celebration={prevBest === 0 || delta > 0 || Boolean(payback)}
       onContinue={onNext}
       note={
-        result.errors === 0
-          ? 'Clean run, no errors. That accuracy is what makes the speed usable.'
-          : result.accuracy >= 92
-            ? 'Solid accuracy. Shaving the last few percent is usually cheaper than adding raw speed.'
-            : 'Accuracy is the bottleneck: every wrong key costs two keystrokes, so clean it up before chasing speed.'
+        payback
+          ? 'Payback served. Those keys will think twice next time.'
+          : result.errors === 0
+            ? 'Clean run, no errors. That accuracy is what makes the speed usable.'
+            : result.accuracy >= 92
+              ? 'Solid accuracy. Shaving the last few percent is usually cheaper than adding raw speed.'
+              : 'Accuracy is the bottleneck: every wrong key costs two keystrokes, so clean it up before chasing speed.'
       }
       aside={
         <div className="card card-pad upside-card">

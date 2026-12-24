@@ -4,6 +4,7 @@ import { LoadingView } from '../components/LoadingView'
 import { LESSONS, trackLessons } from '../data/course'
 import type { LessonInput, LessonMeta, Track } from '../data/course'
 import type { PathDrill } from '../data/path'
+import type { Snippet } from '../data/snippets'
 import { lessonPassed } from '../lib/progress'
 import { updateProfile, useStore } from '../lib/storage'
 import { useLocale } from '../lib/useLocale'
@@ -74,7 +75,7 @@ export function CourseView({
   onDrill,
 }: {
   onDaily: () => void
-  onDrill: (kind: PathDrill) => void
+  onDrill: (kind: PathDrill | Snippet) => void
 }) {
   const store = useStore()
   const { t } = useLocale()
@@ -127,7 +128,7 @@ export function CourseView({
   if (active) {
     return (
       <Suspense fallback={<LoadingView label={t('lesson.loading')} />}>
-        <LessonView lesson={active} onExit={closeLesson} />
+        <LessonView lesson={active} onExit={closeLesson} onDrill={onDrill} />
       </Suspense>
     )
   }

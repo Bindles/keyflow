@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { IconArrowLeft, IconArrowRight, IconPlay, IconSparkles } from '../components/Icons'
+import { IconArrowLeft, IconArrowRight, IconPlay, IconSparkles, IconTarget } from '../components/Icons'
 import { KeyboardGuide } from '../components/KeyboardGuide'
 import { Stars } from '../components/Stars'
 import { ResultScreen, TypingRunner } from '../components/RunSurface'
 import { TRACKS, lessonSnippet, nextLessonOf, trackLessons } from '../data/course'
 import type { Lesson, LessonInput, LessonMeta } from '../data/course'
 import { withText } from '../data/lessonText'
+import type { Snippet } from '../data/snippets'
+import { missedDrill } from '../lib/drill'
 import { FINGER_INFO, displayKey, fingerForLabel, fingerSummary } from '../lib/fingers'
 import type { Finger } from '../lib/fingers'
 import { clock, formatAccuracy } from '../lib/format'
@@ -177,6 +179,7 @@ function LessonResult({
   onRetry,
   onNext,
   onExit,
+  onDrill,
 }: {
   lesson: Lesson
   outcome: Outcome
@@ -184,6 +187,7 @@ function LessonResult({
   onRetry: () => void
   onNext: () => void
   onExit: () => void
+  onDrill: (snippet: Snippet) => void
 }) {
   const store = useStore()
   const { t } = useLocale()
@@ -345,6 +349,16 @@ function LessonResult({
               {outcome.stars < 3 ? t('result.pushThree') : t('result.oneMore')}
             </button>
           )}
+          {result.errors > 0 && (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => onDrill(missedDrill(outcome.session.keys, lesson.track))}
+            >
+              <IconTarget size={15} />
+              {t('result.drillMissed')}
+            </button>
+          )}
           <button
             type="button"
             className={passed && !next ? 'btn btn-primary' : 'btn btn-ghost'}
@@ -358,7 +372,15 @@ function LessonResult({
   )
 }
 
-export function LessonView({ lesson, onExit }: { lesson: LessonInput; onExit: () => void }) {
+export function LessonView({
+  lesson,
+  onExit,
+  onDrill,
+}: {
+  lesson: LessonInput
+  onExit: () => void
+  onDrill: (snippet: Snippet) => void
+}) {
   const store = useStore()
 
   useEffect(() => {
@@ -442,6 +464,7 @@ export function LessonView({ lesson, onExit }: { lesson: LessonInput; onExit: ()
           setPhase('intro')
         }}
         onExit={onExit}
+        onDrill={onDrill}
       />
     )
   }

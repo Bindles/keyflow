@@ -203,6 +203,7 @@ export const EN = {
   'result.nextTest': 'Next test',
   'result.pushThree': 'Push for 3 stars',
   'result.oneMore': 'One more rep',
+  'result.drillMissed': 'Drill the keys I missed',
   'metric.rawSpeed': 'raw speed',
   'metric.consistency': 'consistency',
   'metric.errors': 'errors',

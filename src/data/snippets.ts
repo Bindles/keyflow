@@ -10,6 +10,8 @@ export interface Snippet {
   limitMs?: number
   /** A strict drill holds the cursor on a miss and checks the Shift side. */
   strict?: boolean
+  /** Missed keys from a lesson run and the clean hits needed to clear each one. */
+  rematch?: Record<string, number>
 }
 
 export const LANGS: { id: Exclude<Lang, 'drill' | 'baseline'>; label: string }[] = [
