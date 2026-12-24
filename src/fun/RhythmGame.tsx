@@ -252,7 +252,7 @@ export function RhythmGame({ onExit }: { onExit: () => void }) {
         <GameHeader
           kicker="Rhythm Run"
           title="Pick a track."
-          subtitle="Four lanes, four fingers. Keep your hands anchored on the home row."
+          subtitle="Four lanes, four fingers. Keep your hands anchored on home."
           onExit={onExit}
           note={<><IconSparkles size={14} /> original synth only</>}
         />
@@ -295,8 +295,8 @@ export function RhythmGame({ onExit }: { onExit: () => void }) {
               <IconTarget size={16} /> This is fingering practice
             </div>
             <p>
-              Every arrow belongs to one finger. A two-arrow jump asks both named fingers to land together; do not chase
-              the right answer with the wrong finger.
+              Every arrow owns one finger. A two-arrow jump means both fingers land
+              together; no finger does double duty.
             </p>
             <div className="finger-map">
               {LANES.map((lane) => {
@@ -315,8 +315,8 @@ export function RhythmGame({ onExit }: { onExit: () => void }) {
               })}
             </div>
             <p className="side-small">
-              Best scores stay in this browser. The music is synthesized live; there is no recording or
-              lyric from any commercial track.
+              Best scores stay in this browser. The music is synthesized live; no
+              commercial recordings or lyrics ship.
             </p>
             <button type="button" className="play-btn wide" onClick={start}>
               <IconPlay size={15} /> Start {song.title}
@@ -499,9 +499,9 @@ export function RhythmGame({ onExit }: { onExit: () => void }) {
             })}
           </div>
           <p className="side-small">
-            Hit the lane when its arrow reaches the line. Perfect ±{PERFECT_MS}ms · great ±{GREAT_MS}ms ·
-            good ±{GOOD_MS}ms. Two-arrow jumps need both fingers together. A stray key costs {STRAY_PENALTY}
-            points and counts against accuracy. Esc pauses.
+            Hit the lane as its arrow hits the line. Perfect ±{PERFECT_MS}ms · great ±{GREAT_MS}ms ·
+            good ±{GOOD_MS}ms. Two-arrow jumps need both fingers. A stray costs {STRAY_PENALTY} points
+            and hurts accuracy. Esc pauses.
           </p>
           <div className="live-counts">
             <span>PERFECT <b>{stats.perfect}</b></span>

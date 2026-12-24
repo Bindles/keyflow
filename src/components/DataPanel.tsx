@@ -99,13 +99,12 @@ export function DataPanel({ onReset }: { onReset: () => void }) {
     <div className="card card-pad">
       <div className="chart-title">Your data</div>
       <div className="chart-sub">
-        Export a JSON backup before switching browsers, or import one to restore all local
-        data.
+        Export a backup to move browsers, or import one to restore your local data.
       </div>
       {confirmReset && (
         <p className="data-note" role="status">
-          Resetting erases every run, lesson, plan, saved score, keystroke stat and Time
-          saved setting. This cannot be undone.
+          Resetting erases every run, lesson, plan, score, keystroke stat and Time saved
+          setting. It cannot be undone.
         </p>
       )}
       <div className="data-actions">
@@ -170,7 +169,7 @@ export function DataPanel({ onReset }: { onReset: () => void }) {
         <div className="data-note">
           <span role="status">
             This backup{pending.date ? ` from ${pending.date}` : ''} has {pending.summary}.
-            Restoring replaces everything in this browser.
+            Restoring replaces everything here.
           </span>
           <div className="data-actions">
             <button type="button" className="btn btn-small danger" onClick={restore}>

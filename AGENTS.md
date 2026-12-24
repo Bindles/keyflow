@@ -20,17 +20,17 @@ The guard fails on any violation. It parses real imports with the TypeScript AST
 
 All sizes are gzip bytes, measured with level 9. “Initial” means what `dist/index.html` loads before any interaction.
 
-| Budget | Limit | Current (2026-12-17) |
+| Budget | Limit | Current (2026-12-24) |
 | --- | ---: | ---: |
-| Initial JS | 94 kB | 93.0 kB |
+| Initial JS | 94 kB | 93.2 kB |
 | Initial CSS | 10 kB | 9.4 kB |
 | Initial HTML | 3 kB | 0.8 kB |
-| Initial total | 103 kB | 102.4 kB |
-| Total JS, all lazy chunks | 150 kB | 148.9 kB |
+| Initial total | 103 kB | 102.7 kB |
+| Total JS, all lazy chunks | 150 kB | 149.8 kB |
 | Total CSS, all chunks | 14 kB | 14.0 kB |
-| Largest single JS chunk | 94 kB | 93.0 kB |
+| Largest single JS chunk | 94 kB | 93.2 kB |
 | JS/CSS assets | 20 | 20 |
-| Total shipped gzip, all dist files | 165 kB | 163.9 kB |
+| Total shipped gzip, all dist files | 165 kB | 164.8 kB |
 
 On 2026-12-10 the interface language shipped (English, Spanish, German), and the payload limits moved deliberately for it: initial JS **90 → 93 kB**, initial total **100 → 102 kB**, all JS **126 → 132 kB**, largest chunk **90 → 92 kB**, shipped **140 → 147 kB**, assets **16 → 18**. Measured before the change: entry 89.6 kB with 0.4 kB of initial headroom and 0.2 kB of shipped headroom, so any new UI text would have failed the guard. Spanish and German are lazy chunks (~2.1 kB each) loaded only when someone picks them; the English dictionary has to stay in the entry because it is the fallback and the source of truth for message keys. Text is the one thing a locale feature cannot tree-shake. Initial CSS, all CSS and HTML limits did not move. The next feature still trims before it adds.
 
@@ -83,6 +83,8 @@ K-53 (missed-key drill text per track) moved no limit: `missedDrill()` now takes
 K-54 (deeper drill content) grew the three drill pools in `src/lib/drill.ts` from 16 / 24 / 30 to 43 / 86 / 76 entries (11,930 characters total): polished home-row phrases, detailed Everyday passages across practice, work communication and daily logistics, and realistic code lines across TypeScript, JavaScript, Python, Rust, Go and SQL. The text adds 4.0 kB to the entry, so two optional limits moved deliberately: all JS **140 → 144 kB** and shipped **155 → 159 kB**. Measured **92.0 / 9.4 / 0.8 / 101.4 / 143.4 / 14.0 / 158.5 kB**, 20 assets; initial JS/total and largest chunk moved 4.0 kB but stayed inside their fixed limits, and all CSS, HTML and asset limits did not move. Exact headroom is 618 B all-JS and 545 B shipped. Trade: 4.0 kB of payload for roughly 9,400 more characters of polished practice text; no dependency, schema, CSS or asset. `bun run check` covers pool depth (fills the 230/320/480-character targets), duplicate or malformed entries, ASCII, the Foundations home-row alphabet, Everyday minimum line length and the Code line bound; the code-marker check reads the pool directly instead of one random drill.
 
 K-55 (60-lesson course expansion) grew the course from 45 to 60 lessons and from 8,274 to 18,360 characters: 15 new lessons (5 Foundations, 7 Everyday, 3 Code) and deeper practice text for every existing lesson. The lesson chunk grew 7.2 → 11.9 kB and the 15 lesson metadata records added 1.0 kB to the entry, leaving only 15 B under the old 93 kB initial-JS limit. Limits moved deliberately: initial JS and largest JS **93 → 94 kB**, all JS **144 → 150 kB**, shipped **159 → 165 kB**. Measured **93.0 / 9.4 / 0.8 / 102.4 / 148.9 / 14.0 / 163.9 kB**, 20 assets; exact headroom is 1,039 B initial JS/largest, 581 B initial total, 1,154 B all-JS and 1,085 B shipped. Initial total, CSS, HTML and asset limits did not move. Trade: about 5.7 kB of JS and shipped payload for 15 new lessons and 10,086 more characters of polished practice text; no dependency, schema, CSS or asset. `bun run check` now rejects any lesson text under 140 characters; README, site and marketing kit carry the new counts.
+
+K-56 (72-lesson course polish) grew the course from 60 to 72 lessons and from 18,360 to 19,431 characters: 12 new lessons (4 Foundations, 4 Everyday, 4 Code), tighter and livelier text for all 60 existing lessons, shorter tips and trimmed English UI copy across the course and lazy views (Spanish and German dictionaries untouched). No limit moved: measured **93.2 / 9.4 / 0.8 / 102.7 / 149.8 / 14.0 / 164.8 kB**, 20 assets; exact headroom is 778 B initial JS/largest, 320 B initial total, 255 B all-JS, 181 B shipped and 49 B all CSS. `bun run check` now rejects repeated lesson lines (12+ chars) across tracks and repeated prose sentences (18+ chars) outside the Code track. No dependency, schema, CSS or asset. README, site, social card and marketing kit carry the new counts.
 
 ## Perceived-speed baseline (K-05)
 

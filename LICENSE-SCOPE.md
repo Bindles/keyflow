@@ -1,7 +1,7 @@
 # Licence scope
 
 [`LICENSE`](LICENSE) holds the MIT terms. "The Software" there means the whole
-of this repository, not only the program. The 60 lessons and their practice
+of this repository, not only the program. The 72 lessons and their practice
 text, the drill and review rules, the interface copy in English, Spanish and
 German, the project site and blog copy, the screenshots in `docs/images/`, and
 the music arrangements synthesised in the games were all written or made for

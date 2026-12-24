@@ -439,6 +439,16 @@ if (!existsSync(headersPath)) {
 // 5.7 kB of JS and shipped payload in exchange for 60 lessons and 10,086 more
 // characters of polished practice text; no dependency, schema, CSS or asset.
 // The next change must trim first.
+//
+// 2026-12-24 (K-56): no limit moved. The course grew from 60 to 72 lessons
+// and from 18,360 to 19,431 characters: 12 new lessons (4 per track), tighter
+// and livelier text for all 60 existing lessons, shorter tips and trimmed EN
+// UI copy across the course and lazy views. Measured 93.2 / 9.4 / 0.8 / 102.7
+// / 149.8 / 14.0 / 164.8 kB, 20 assets (exact headroom 778 B initial
+// JS/largest, 320 B initial total, 255 B all-JS, 181 B shipped, 49 B all CSS).
+// `bun run check` now rejects repeated lesson lines (12+ chars) across tracks
+// and repeated prose sentences (18+ chars) outside the Code track. No
+// dependency, schema, CSS or asset.
 const budgets = {
   initialJs: 94 * KiB,
   initialCss: 10 * KiB,

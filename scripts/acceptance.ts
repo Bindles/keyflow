@@ -751,12 +751,11 @@ async function runPath(
   const progressText = normalize(await textOf(driver, 'main'))
   expect(rows === 2, `step 4: run log has ${rows} rows, expected 2`)
   expect(header.join('|') === 'when|snippet|wpm|acc', `step 4: run log header is ${header.join(' / ')}`)
-  expect(
-    progressText.includes('192 chars typed'),
-    'step 4: Progress did not report 192 characters typed',
-  )
   const chars = lesson.code.length + baseline.code.length
-  expect(chars === 192, `step 4: typed ${chars} characters, expected 192`)
+  expect(
+    progressText.includes(`${chars} chars typed`),
+    `step 4: Progress did not report ${chars} characters typed`,
+  )
   await clickTarget(driver, '.finger-map-card .tabs .tab', 1)
   const fingerLoad = await driver.evaluate<number>(`document.querySelectorAll('.finger-check').length`)
   expect(fingerLoad === 10, `step 4: finger load view has ${fingerLoad} rows, expected 10`)
@@ -774,7 +773,7 @@ async function runPath(
   const hours = /(\d+)\s*hours a year/.exec(impactText)?.[1]
   ok(
     '4 persistence and reports',
-    `reload kept "start ${baselineWpm} wpm"; Alt+3 opened Type and its 2 min bench, Alt+0 opened the daily drill, Alt+1 returned; Progress 2 rows [${header.join(', ')}] and 192 chars; finger load 10 rows and a left/right split; Time saved ${hours} hours a year`,
+    `reload kept "start ${baselineWpm} wpm"; Alt+3 opened Type and its 2 min bench, Alt+0 opened the daily drill, Alt+1 returned; Progress 2 rows [${header.join(', ')}] and ${chars} chars; finger load 10 rows and a left/right split; Time saved ${hours} hours a year`,
   )
 
   // 5. Corrupt, half-valid and blocked storage.

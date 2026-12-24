@@ -181,7 +181,7 @@ export function CourseView({
             </span>
             <span className="review-main">
               <b>Your four-finger reset</b>
-              <small>Eight cards from fast hands to proper fingers.</small>
+              <small>Eight cards. One clean reset.</small>
             </span>
             <span className="review-cta">
               open path <IconArrowRight size={15} />
@@ -257,7 +257,7 @@ export function CourseView({
               fallback={
                 <div className="card card-pad baseline-panel">
                   <div className="wizard-loading" role="status">
-                    Preparing the baseline passage…
+                    {t('wizard.loading')}
                   </div>
                 </div>
               }

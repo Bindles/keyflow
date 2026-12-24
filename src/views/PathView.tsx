@@ -135,10 +135,9 @@ export function PathView({ store, onExit, onStart, onDrill, warmLesson }: PathVi
           Four fingers per hand. Keep the speed.
         </h1>
         <p>
-          Fast hands often borrow fingers. This path moves the load to four fingers per hand —
-          eight typing fingers in total, thumbs on space — without giving up the speed you built.
-          The app cannot see your fingers. It can check the key you press and, in the strict drill,
-          which Shift key you use.
+          Fast hands borrow fingers. This path moves the load to four fingers per hand — eight
+          typing fingers, thumbs on space — without losing speed. The app cannot see your fingers;
+          it checks keys and, in the strict drill, the Shift side.
         </p>
       </div>
 
@@ -215,7 +214,7 @@ export function PathView({ store, onExit, onStart, onDrill, warmLesson }: PathVi
 
       {done === total && (
         <p className="chart-sub">
-          Path complete: four fingers per hand, same speed. Keep it with the daily drill.
+          Path complete: same speed, cleaner hands. Keep it with the daily drill.
         </p>
       )}
     </section>

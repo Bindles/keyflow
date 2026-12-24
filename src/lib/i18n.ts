@@ -37,7 +37,7 @@ export const EN = {
   'readonly.kicker': 'Read-only storage',
   'readonly.title': 'Your progress needs a newer Keyflow.',
   'readonly.body':
-    'This browser has course data saved by a newer version. This copy will not overwrite it.',
+    'This browser has course data from a newer Keyflow. This copy will not overwrite it.',
   'readonly.next': 'Update Keyflow to continue.',
   'note.strong': 'Hardware keyboard needed.',
   'note.body': 'Pair a keyboard to type.',
@@ -48,9 +48,9 @@ export const EN = {
   'hero.title.setup': 'Meet your starting point.',
   'hero.title.course': 'Ten minutes a day. Real hands, real words.',
   'hero.copy.setup':
-    'A short baseline, a few choices, and a first lesson that starts at your pace. No account, no downloads, no guessing where to begin.',
+    'A short baseline, a few choices, and a first lesson at your pace. No account, no downloads, no guessing.',
   'hero.copy.course':
-    'Three tracks, {lessons} lessons, one loop: learn the movement, measure it, drill the keys that cost you, repeat. The finger guide shows the right hand position on every key, not just the typo.',
+    'Three tracks, {lessons} lessons, one loop: learn the move, measure the keys, drill the ones that bite, repeat. The guide lights the right finger before every key.',
   'plan.tag': 'your plan',
   'plan.scratch': 'starting from scratch',
   'plan.basics': 'cleaning up the basics',
@@ -60,7 +60,7 @@ export const EN = {
   'plan.fingers.ten': '8–10 fingers',
   'plan.addBaseline': 'add baseline',
   'plan.baseline': 'start {wpm} wpm · {accuracy}%',
-  'plan.baselineLabel': 'Starting baseline {wpm} words per minute. Retake baseline',
+  'plan.baselineLabel': 'Starting baseline {wpm} wpm. Retake baseline',
   'dash.daily': 'Daily drill',
   'dash.dailyMain': '60 seconds on your weak keys',
   'dash.freezeReady': 'Freeze ready: one missed day is safe.',
@@ -76,11 +76,11 @@ export const EN = {
   'wizard.copy.you':
     'Four short steps. You will get a real starting score, a daily target, and a first lesson that fits your hands.',
   'wizard.copy.baseline':
-    'One short home-row passage gives the course a before picture. Type at your normal pace; there is no pass mark.',
+    'One short home-row passage sets your before picture. Type at your normal pace; there is no pass mark.',
   'wizard.copy.week':
     'These choices set the finger guide, the daily target, and how much we ask from the first sessions.',
   'wizard.copy.plan':
-    'A starting score if you take one, a small daily goal, and a clear first lesson. You can change the daily goal and guide later.',
+    'A starting score if you take one, a small daily goal, and a clear first lesson. Change the goal or guide any time.',
   'wizard.kicker': 'Setup · {step} of {total}',
   'wizard.q.experience': 'How do you type today?',
   'wizard.q.fingers': 'How many fingers do you actually use?',
@@ -106,7 +106,7 @@ export const EN = {
   'wizard.guide': 'Finger guide',
   'wizard.guide.note': 'Show the correct hand and finger while you type.',
   'wizard.hint.fingers':
-    'The finger map assigns every key to the finger that should press it; the guide highlights that finger on every rep.',
+    'The finger map gives each key to the finger that should press it; the guide lights that finger on every rep.',
   'wizard.note': 'No account. Your score, lessons and plan stay in this browser.',
   'wizard.nextBaseline': 'Next: baseline',
   'wizard.startBaseline': 'Start baseline',
@@ -120,14 +120,14 @@ export const EN = {
   'wizard.startFirst': 'Start first lesson',
   'wizard.save': 'Save plan and explore',
   'wizard.callout.title': 'A short, honest starting point',
-  'wizard.callout.copy': 'The score becomes your before picture. It is a measurement, not a test.',
+  'wizard.callout.copy': 'The score becomes your before picture. A measurement, not a test.',
   'wizard.bullet1': 'About 30 seconds',
   'wizard.bullet2': 'One short passage',
   'wizard.bullet3': 'Skip it and add a baseline later from your plan',
   'wizard.previous': 'Last baseline: {wpm} wpm · {accuracy}% accuracy',
   'wizard.speed': 'Starting speed',
   'wizard.accuracy': 'Starting accuracy',
-  'wizard.read': 'That reads as {rank}. It is saved with your plan as the before picture.',
+  'wizard.read': 'That reads as {rank}. It stays with your plan as the before picture.',
   'wizard.plan.score': 'Starting score',
   'wizard.plan.noBaseline': 'No baseline yet',
   'wizard.plan.track': 'Track',
@@ -185,13 +185,13 @@ export const EN = {
   'result.notYet': 'Not yet',
   'result.levelLine': 'level {level} · {into} / {span} xp',
   'result.tip.accuracy':
-    'Accuracy is the gate. Slow down about 10% and aim for clean words: the speed comes back within a few reps.',
+    'Accuracy is the gate. Slow down about 10% and aim for clean words; speed returns in a few reps.',
   'result.tip.pace':
-    'Clean. Now add pace: hold this error rate while pushing the next rep a little faster.',
+    'Clean. Now add pace: hold this error rate and nudge the next rep a little faster.',
   'result.tip.cleared':
-    'Target cleared. Move on while it still feels easy; the review queue will bring the keys back if they slip.',
+    'Target cleared. Keep moving while it feels easy; review brings the keys back if they slip.',
   'result.tip.slipped':
-    'This rep slipped below the bar, but the lesson is already passed. Next is open; repeat for the stars whenever you want.',
+    'This rep slipped below the bar, but the lesson is already passed. Next is open; repeat for stars any time.',
   'result.fingerCheck': 'Finger check',
   'result.fingerCheckSub': 'accuracy on the keys these fingers own',
   'result.presses': '{count} presses',

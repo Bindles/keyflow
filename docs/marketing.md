@@ -14,7 +14,7 @@ initial route, no network calls, no analytics, no sync. The interface ships in
 English, Spanish, and German.
 
 It is not a typing test with a leaderboard, and it is not a school. It is a
-course with a baseline, a plan, 60 lessons, a finger guide, review that targets
+course with a baseline, a plan, 72 lessons, a finger guide, review that targets
 your weak keys, and a private record of every run you finish.
 
 ## Fact sheet
@@ -32,8 +32,8 @@ Copy-paste facts. Every number below is in the repository or on the live site.
 | Maker | bindles on GitHub |
 | Price | Free to use, no account |
 | Licence | MIT for the code, the lesson text and the interface copy |
-| Size | 163.9 kB gzip in total; 102.4 kB initial payload; 93.0 kB initial JS |
-| Lessons | 45 across three tracks; 18,360 characters of practice text |
+| Size | 164.8 kB gzip in total; 102.7 kB initial payload; 93.2 kB initial JS |
+| Lessons | 72 across three tracks (25 foundations, 22 everyday, 25 code); 19,431 characters of practice text |
 | Languages | English, Spanish and German interface; the practice text is English |
 | Platform | A current browser and a physical keyboard |
 | Data | Three local keys, JSON export and import, two-step erase |
@@ -51,12 +51,12 @@ Pick one per placement; do not stack them.
 - A typing course that lives in your browser and stays there.
 - Your hands, your progress, your machine.
 - Small app. Real course. Private by default.
-- 60 lessons, three tracks, zero network calls from the app.
+- 72 lessons, three tracks, zero network calls from the app.
 
 ## Short description (50 words)
 
 Keyflow is a local-only typing course. Take a short baseline, get a plan, and
-work through 60 lessons across three tracks with a live finger guide and review
+work through 72 lessons across three tracks with a live finger guide and review
 that targets your weak keys. Progress, games, and time-saved estimates live in
 your browser. No account, no sync, no analytics.
 
@@ -66,8 +66,8 @@ Keyflow is a typing course that runs entirely in your browser. A four-step setup
 measures a short baseline, then turns it into a plan: a track, a daily goal, a
 finger guide, and a first lesson that fits your hands.
 
-The course covers foundations, everyday typing, and code across 60 lessons and
-18,360 characters of practice text. Every key is mapped to the finger that should
+The course covers foundations, everyday typing, and code across 72 lessons and
+19,431 characters of practice text. Every key is mapped to the finger that should
 press it, and the guide highlights that finger on the next key. Review drills are
 built from your own weak keys, so practice follows your mistakes instead of a
 fixed list.
@@ -85,7 +85,7 @@ No account, no sync. The app makes no network call of its own. The whole app shi
 **Tagline:** A local-only typing course that fits in 165 kB.
 
 **Short pitch:** Keyflow teaches touch typing with a real course instead of a
-timer: a baseline, a plan, 60 lessons across three tracks, a live finger guide,
+timer: a baseline, a plan, 72 lessons across three tracks, a live finger guide,
 and adaptive review. Everything stays in your browser.
 
 **Description:**
@@ -123,7 +123,7 @@ budgets, the storage schema, or why the result screen is not its own chunk.
 
 Five short posts. No hashtag spam; add one tag only if the platform needs it.
 
-1. Shipped a typing course that fits in 165 kB. 60 lessons, three tracks, a finger
+1. Shipped a typing course that fits in 165 kB. 72 lessons, three tracks, a finger
    guide, a one-minute daily drill, and a private record of every run. No account.
    No network calls. Source and numbers in the repo.
 
@@ -152,7 +152,7 @@ Hi,
 
 I built Keyflow, a typing course that runs entirely in your browser.
 
-It has a short baseline, a plan that fits your week, 60 lessons across
+It has a short baseline, a plan that fits your week, 72 lessons across
 foundations, everyday typing, and code, a live finger guide, and review that
 targets the keys costing you time. There is also a standalone typing test, a
 time-saved estimate, and three small games that use the same hands.
@@ -268,8 +268,8 @@ pretending.
 
 **How big is it?**
 
-About 163.9 kB gzip for everything: 93.0 kB of initial JavaScript, 9.4 kB of
-initial CSS, 0.8 kB of HTML (102.4 kB initial in total), and the rest in lazy
+About 164.8 kB gzip for everything: 93.2 kB of initial JavaScript, 9.4 kB of
+initial CSS, 0.8 kB of HTML (102.7 kB initial in total), and the rest in lazy
 chunks (including the Spanish and German interface dictionaries, the games and
 the reset path). The exact
 table is in the README, and the guard fails the build if a limit is crossed.
@@ -288,7 +288,7 @@ and it would make the product bigger than the problem.
 **Is it open source?**
 
 Yes, under the MIT licence. `LICENSE` is the standard MIT text, and
-`LICENSE-SCOPE.md` names what it covers: the code, the 60 lessons and their
+`LICENSE-SCOPE.md` names what it covers: the code, the 72 lessons and their
 practice text, the interface copy in three languages, the screenshots and the
 music arrangements. The only exception is a few traditional
 typing pangrams, which were never anyone's property. Keep the copyright line
@@ -330,7 +330,7 @@ in-app lesson editor, and none is planned.
 
 **Why is the interface translated but not the lessons?**
 
-18,360 characters times three languages is a content project, and every typo would
+19,431 characters times three languages is a content project, and every typo would
 become a translation bug. The interface is what a learner meets before they type,
 so that is what ships in three languages.
 
@@ -461,7 +461,7 @@ I built Keyflow: a typing course that runs in the browser and keeps your data
 there.
 
 What it does: a short baseline, then a plan with a track, a daily goal, a finger
-guide and a first lesson. 60 lessons in three tracks (foundations, everyday
+guide and a first lesson. 72 lessons in three tracks (foundations, everyday
 prose, code). Every key maps to a finger, and the guide lights the finger for the
 next key. Review drills are built from your own slow keys. There is a one-button
 daily drill: 60 seconds, built from the same slow keys, and a streak freeze that
@@ -473,7 +473,7 @@ two-step erase.
 
 Tech: React 19, Vite and TypeScript, and no other runtime dependency. Code and
 lesson text are MIT licensed. A guard script enforces gzip budgets on every
-shipped byte (163.9 kB total, 102.4 kB initial) and fails the build on a remote
+shipped byte (164.8 kB total, 102.7 kB initial) and fails the build on a remote
 URL or a network API. A nine-step browser path types a real lesson with real
 key events; the first eight also passed in Chromium, Firefox and WebKit.
 
@@ -503,14 +503,14 @@ screen says enough.
 **Title:**
 
 ```
-I built a typing course that keeps all your data in the browser (60 lessons, 3 tracks, no account)
+I built a typing course that keeps all your data in the browser (72 lessons, 3 tracks, no account)
 ```
 
 **Body:**
 
 ```
 I built Keyflow and it is now public. It is a typing course, not a typing test: a
-short baseline, then 60 lessons across foundations, everyday prose and code, with
+short baseline, then 72 lessons across foundations, everyday prose and code, with
 a finger guide that lights the finger for the next key.
 
 Things this sub may care about:
@@ -620,7 +620,7 @@ Copy these, then adjust to the question. Keep the numbers. Never guess.
 > Download the files and serve them yourself and it is not there.
 
 **"Is it open source?"**
-> Yes, MIT. The licence covers the code, the 60 lessons and the interface copy.
+> Yes, MIT. The licence covers the code, the 72 lessons and the interface copy.
 > Fork it, change it, run your own copy. Keep the copyright line.
 
 **"Why no accounts or sync?"**

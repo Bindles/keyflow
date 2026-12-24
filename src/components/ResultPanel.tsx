@@ -65,12 +65,12 @@ export function ResultPanel({
       onContinue={onNext}
       note={
         payback
-          ? 'Payback served. Those keys will think twice next time.'
+          ? 'Payback served. Those keys will think twice.'
           : result.errors === 0
-            ? 'Clean run, no errors. That accuracy is what makes the speed usable.'
+            ? 'Clean run. That accuracy is what makes speed usable.'
             : result.accuracy >= 92
-              ? 'Solid accuracy. Shaving the last few percent is usually cheaper than adding raw speed.'
-              : 'Accuracy is the bottleneck: every wrong key costs two keystrokes, so clean it up before chasing speed.'
+              ? 'Solid accuracy. Trimming the last few percent beats chasing raw speed.'
+              : 'Accuracy is the bottleneck: a wrong key costs two keystrokes. Clean up first, then chase speed.'
       }
       aside={
         <div className="card card-pad upside-card">
@@ -82,8 +82,8 @@ export function ResultPanel({
             </span>
           </div>
           <p>
-            Get to <b>{Math.round(targetWpm)} wpm</b> and keep this accuracy, and the same work
-            costs you roughly{' '}
+            Reach <b>{Math.round(targetWpm)} wpm</b> with this accuracy and the same work costs
+            roughly{' '}
             <b>
               {Math.round(upside.savedMinutesPerDay)}{' '}
               {Math.round(upside.savedMinutesPerDay) === 1 ? 'minute' : 'minutes'} less
@@ -91,8 +91,8 @@ export function ResultPanel({
             every day.
           </p>
           <p className="muted">
-            That's about {Math.round(upside.savedDaysPerYear)} work days back, using {hours}h of
-            coding a day and {Math.round(share * 100)}% of it at the keyboard.
+            About {Math.round(upside.savedDaysPerYear)} work days back, at {hours}h of coding a
+            day and {Math.round(share * 100)}% on the keys.
           </p>
           <button type="button" className="btn btn-ghost" onClick={onImpact}>
             Open the full math
@@ -106,7 +106,7 @@ export function ResultPanel({
             <div>
               <div className="chart-title">Drill check</div>
               <div className="chart-sub">
-                accuracy on the keys this drill targeted · aim for 95%+
+                accuracy on the drill keys · aim for 95%+
               </div>
             </div>
             <div className="drill-keys">

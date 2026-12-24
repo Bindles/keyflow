@@ -87,7 +87,7 @@ export function CourseDashboard({
           </div>
         </div>
         <span className="dash-note">
-          {goalPct >= 100 ? 'Goal cleared. Anything else is a bonus.' : 'Short and often wins.'}
+          {goalPct >= 100 ? 'Goal cleared. The rest is gravy.' : 'Short and steady wins.'}
         </span>
       </div>
 

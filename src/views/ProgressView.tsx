@@ -152,7 +152,7 @@ export function ProgressView({
             <IconChart size={26} />
           </div>
           <h2>No runs recorded yet</h2>
-          <p>Take the first test to fill this page: speed trend, language split, weakest keys and run log.</p>
+          <p>Take one test to fill this page: speed trend, language split, weak keys and run log.</p>
           <button type="button" className="btn btn-primary" onClick={() => onNavigate('type')}>
             Take the first test
             <IconArrowRight size={15} />
@@ -191,7 +191,7 @@ export function ProgressView({
             <div className="chart-sub">
               {lessonRuns.length} lesson {lessonRuns.length === 1 ? 'run' : 'runs'} ·{' '}
               {Math.round(lessonRuns.reduce((sum, run) => sum + run.seconds / 60, 0))} min ·
-              kept separate from test benchmarks
+              kept out of test benchmarks
             </div>
           </div>
           <button type="button" className="btn btn-small" onClick={() => onNavigate('course')}>
@@ -220,7 +220,7 @@ export function ProgressView({
           {tests.length === 0 ? (
             <div className="chart-empty">
               <p>
-                Lessons are practice, not benchmarks. Take a one-minute test to start this trend.
+                Lessons are practice, not tests. Take a one-minute test to start the trend.
               </p>
               <button type="button" className="btn btn-small" onClick={() => onNavigate('type')}>
                 Take a test
@@ -270,7 +270,7 @@ export function ProgressView({
               <div className="chart-sub">
                 {keyView === 'delay'
                   ? 'average delay per key'
-                  : 'accuracy per key, all recorded runs'}
+                  : 'accuracy per key across all runs'}
               </div>
             </div>
             <div className="tabs" role="group" aria-label="Key stats view">
@@ -294,7 +294,7 @@ export function ProgressView({
           </div>
           {keyRows.length === 0 ? (
             <p className="muted pad-top">
-              Type a couple more runs to fill this ranking.
+              A couple more runs fills this ranking.
             </p>
           ) : (
             <div className="keys">
@@ -396,7 +396,7 @@ export function ProgressView({
             <div className="chart-sub">
               {fingerView === 'load'
                 ? 'share of keystrokes by finger'
-                : 'accuracy for the keys each finger owns · hover any key'}
+                : "accuracy on each finger's keys · hover any key"}
             </div>
           </div>
           <div className="tabs" role="group" aria-label="Finger map view">
@@ -456,12 +456,12 @@ export function ProgressView({
         )}
         {fingerView === 'accuracy' && fingerRows.length === 0 && (
           <p className="finger-note">
-            No finger has 3 attempts yet. Type a run to fill this map.
+            No finger has 3 tries yet. Type a run to fill this map.
           </p>
         )}
         <p className="finger-note">
-          {styleNote} Keys follow the standard 10-finger model. Space is the left thumb. Keyflow
-          cannot see the finger you used.
+          {styleNote} Keys follow the standard 10-finger map; space is the left thumb. Keyflow
+          cannot see your fingers.
         </p>
         <details className="pad-top">
           <summary>Desk setup check</summary>

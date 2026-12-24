@@ -5,7 +5,7 @@ tracks and a private record of every run. No account, no sync, and no network
 call from the app.
 
 Keyflow runs in the browser, stores everything in the browser, and ships about
-**149 kB gzip in total**. It is a small product built with a large amount of
+**164 kB gzip in total**. It is a small product built with a large amount of
 discipline about what it refuses to add.
 
 - **App:** https://keyflow-qc9rul.freebuff.site/app/
@@ -90,10 +90,10 @@ note judged by timing and by finger.
 Keyflow teaches touch typing with a real course rather than a timer.
 
 - **Three tracks.** Foundations starts on the home row and builds the movement
-  one key at a time (21 lessons). Everyday typing works on prose (18 lessons).
-  The code track covers syntax-shaped text, brackets and indentation (21
+  one key at a time (25 lessons). Everyday typing works on prose (22 lessons).
+  The code track covers syntax-shaped text, brackets and indentation (25
   lessons).
-- **60 lessons and 18,360 characters of practice text**, checked for finger
+- **72 lessons and 19,431 characters of practice text**, checked for finger
   mapping and printable ASCII by the repository's own check script.
 - **A real baseline.** Onboarding measures a short home-row passage, then turns
   that score into a plan: track, daily goal, finger guide and a first lesson.
@@ -222,10 +222,12 @@ lesson declares:
 | `target` | Speed and accuracy needed for three stars |
 | `stars` | Per-star thresholds used by the grader |
 
-`bun run check` walks all 60 lessons and fails if a lesson id repeats, a focus key
+`bun run check` walks all 72 lessons and fails if a lesson id repeats, a focus key
 never appears in its text, a lesson text is under 140 characters, a character has
-no finger mapping, or a character falls outside printable ASCII. That is how the
-content grew to 18,360 characters the finger model can explain.
+no finger mapping, or a character falls outside printable ASCII. It also rejects
+a line repeated across tracks and a prose sentence repeated outside the code
+track. That is how the content grew to 19,431 characters the finger model can
+explain.
 
 ## The finger guide and adaptive review
 
@@ -528,7 +530,7 @@ of taste.
 | Accounts, sync or a cloud store | A typing course does not need an identity. A JSON export covers moving between browsers. |
 | A service worker and an installable app | Cache invalidation is its own project, and the app works offline once loaded. A reload needs the server, and the app says so. |
 | A separate result chunk | Measured at about 1.2 kB, and a manual chunk is preloaded into the first visit. The shared run chunk is smaller for a new visitor. |
-| Translating the lesson text | 18,360 characters times three is a content project, and every typo would become a translation bug. The interface is translated instead. |
+| Translating the lesson text | 19,431 characters times three is a content project, and every typo would become a translation bug. The interface is translated instead. |
 | A touch typing path | A phone keyboard cannot teach touch typing. The app shows an honest note on coarse pointers and supports a paired hardware keyboard. |
 | An HTML escape hatch | `dangerouslySetInnerHTML` would remove React's escaping from the one product that shows user-shaped text. It is banned by the guard. |
 | Playwright as a dependency | The Chromium release path uses the DevTools protocol and no package. Firefox and WebKit load Playwright from an outside folder only when asked. |
@@ -597,19 +599,19 @@ the result is a smoke test, not a baseline.
 ## Budgets
 
 All sizes are gzip bytes at level 9. "Initial" means what `dist/index.html` loads
-before any interaction. Measured on 2026-12-17.
+before any interaction. Measured on 2026-12-24.
 
 | Budget | Limit | Current |
 | --- | ---: | ---: |
-| Initial JS | 94 kB | 93.0 kB |
+| Initial JS | 94 kB | 93.2 kB |
 | Initial CSS | 10 kB | 9.4 kB |
 | Initial HTML | 3 kB | 0.8 kB |
-| Initial total | 103 kB | 102.4 kB |
-| Total JS, all lazy chunks | 150 kB | 148.9 kB |
+| Initial total | 103 kB | 102.7 kB |
+| Total JS, all lazy chunks | 150 kB | 149.8 kB |
 | Total CSS, all chunks | 14 kB | 14.0 kB |
-| Largest single JS chunk | 94 kB | 93.0 kB |
+| Largest single JS chunk | 94 kB | 93.2 kB |
 | JS/CSS assets | 20 | 20 |
-| Total shipped gzip | 165 kB | 163.9 kB |
+| Total shipped gzip | 165 kB | 164.8 kB |
 
 The budgets are enforced by `bun scripts/guard.ts`, which measures every shipped
 byte and fails the build on a violation. They are not targets to grow into.
@@ -837,8 +839,8 @@ indentation, and Tab skips indentation in any lesson.
 **Does it work on a phone?** You can read it on a phone, and a paired hardware
 keyboard works once the code surface is focused. There is no touch typing path.
 
-**How big is it?** About 163.9 kB gzip for everything: 93.0 kB of initial
-JavaScript, 9.4 kB of initial CSS, 0.8 kB of HTML (102.4 kB initial in total),
+**How big is it?** About 164.8 kB gzip for everything: 93.2 kB of initial
+JavaScript, 9.4 kB of initial CSS, 0.8 kB of HTML (102.7 kB initial in total),
 and the rest in lazy chunks, including the Spanish and German dictionaries and
 the reset path. The guard test
 fails the build if a limit is crossed.
@@ -878,7 +880,7 @@ fails the build if a limit is crossed.
 **MIT.** The full text is in [LICENSE](LICENSE).
 [LICENSE-SCOPE.md](LICENSE-SCOPE.md) names what it covers.
 
-The licence covers the whole repository, not only the program: the 60 lessons and
+The licence covers the whole repository, not only the program: the 72 lessons and
 their practice text, the drill and review rules, the interface copy in English,
 Spanish and German, the project site and blog copy, the screenshots in
 `docs/images/`, and the music arrangements synthesised in the games. All of it was

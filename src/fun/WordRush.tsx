@@ -268,8 +268,8 @@ export function WordRush({ onExit }: { onExit: () => void }) {
             <div className="rush-ready-icon"><IconBolt size={24} /></div>
             <h2>Small words. Fast fingers.</h2>
             <p>
-              You have <strong>50 seconds</strong>. Correct letters build your streak. Mistakes reset it.
-              Lock a completed word with <kbd>space</kbd> to bank the word bonus.
+              You have <strong>50 seconds</strong>. Right letters build your streak; mistakes reset
+              it. Lock a finished word with <kbd>space</kbd> to bank the bonus.
             </p>
             <div className="rule-grid">
               <span><b>+10</b> per letter</span>
@@ -284,8 +284,8 @@ export function WordRush({ onExit }: { onExit: () => void }) {
           <aside className="game-side">
             <div className="side-heading"><IconTarget size={16} /> Finger first</div>
             <p>
-              The next key and the finger that owns it are shown during the run. Type with the correct
-              finger, not just the right letter.
+              The next key and its finger show during the run. Use the right finger,
+              not just the right letter.
             </p>
             <div className="finger-map">
               <div className="finger-row"><span className="finger-key">F</span><span><strong>left index</strong><small>home key</small></span></div>
@@ -395,8 +395,8 @@ export function WordRush({ onExit }: { onExit: () => void }) {
             <span>BEST SCORE <b>{Math.max(best, run.stats.score).toLocaleString()}</b></span>
           </div>
           <p className="side-small">
-            Letters count as soon as you type them. Mistakes do not erase progress; they only break the
-            streak. Use the same finger that owns the key.
+            Letters count as you type. Mistakes only break the streak; they never
+            erase progress. Use the finger that owns the key.
           </p>
         </aside>
       </div>

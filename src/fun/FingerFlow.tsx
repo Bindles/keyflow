@@ -41,35 +41,35 @@ const DRILLS: Drill[] = [
     id: 'anchor',
     title: 'Home row anchor',
     rhythm: '8 keys · 2 rounds',
-    description: 'The warm-up. F and J are your bumps; let every other finger find its neighbour.',
+    description: 'Warm-up. F and J are your bumps; let every finger find its neighbour.',
     sequence: 'asdfjkl;',
   },
   {
     id: 'index',
     title: 'Index reaches',
     rhythm: '8 keys · 2 rounds',
-    description: 'The index finger covers two home columns. Reach without moving the whole hand.',
+    description: 'The index covers two home columns. Reach without moving the hand.',
     sequence: 'frfvjujm',
   },
   {
     id: 'middle',
     title: 'Middle control',
     rhythm: '8 keys · 2 rounds',
-    description: 'Middle fingers travel up and down their own columns. Keep the adjacent fingers quiet.',
+    description: 'Middle fingers own their columns. Keep the neighbours quiet.',
     sequence: 'dedc kik,',
   },
   {
     id: 'ring',
     title: 'Ring precision',
     rhythm: '8 keys · 2 rounds',
-    description: 'The ring finger is the wild card. Slow down and hit the centre of each key.',
+    description: 'The ring finger is the wild card. Slow down and hit the centre.',
     sequence: 'swsx lol.',
   },
   {
     id: 'mixed',
     title: 'Full board flow',
     rhythm: '30 keys · 2 rounds',
-    description: 'All ten fingers, every row. A longer guided loop for when the basics feel automatic.',
+    description: 'All ten fingers, every row. A longer loop for when the basics click.',
     sequence: 'qazwsxedcrfvtgbyhnujmik,ol.p;/',
   },
 ]
@@ -228,7 +228,7 @@ export function FingerFlow({ onExit }: { onExit: () => void }) {
         <GameHeader
           kicker="Finger Flow"
           title="Slow is smooth."
-          subtitle="A guided drill that names the correct finger for every single key."
+          subtitle="A guided drill that names the right finger for every key."
           onExit={onExit}
           note={<><IconTarget size={14} /> technique first</>}
         />
@@ -302,10 +302,10 @@ export function FingerFlow({ onExit }: { onExit: () => void }) {
             ]}
             note={
               result.correct === 0
-                ? 'No keys completed. Start with the home row and let the guide name the finger.'
+                ? 'No keys hit. Start on the home row and let the guide name the finger.'
                 : result.errors === 0
                   ? 'A clean run. Keep the same posture when you speed up.'
-                  : 'A mistake is data, not a failure. Notice which finger drifted, then run it again.'
+                  : 'A mistake is data. Notice which finger drifted, then run it again.'
             }
             actions={<>
               <button type="button" className="play-btn" onClick={start}><IconPlay size={14} /> Run it again</button>
@@ -361,7 +361,7 @@ export function FingerFlow({ onExit }: { onExit: () => void }) {
         <aside className="flow-guide">
           <KeyboardGuide nextChar={expected} caption={`Finger guide · ${fingerInfo?.name ?? 'done'}`} />
           <p className="side-small">
-            Keep your wrists level and let the named finger do the work. The highlight is a teaching cue,
+            Keep your wrists level and let the named finger work. The highlight is a cue,
             not a race.
           </p>
         </aside>

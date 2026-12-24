@@ -95,8 +95,8 @@ export function ImpactView() {
         <span className="kicker">Time recovered</span>
         <h1>Faster hands are free hours.</h1>
         <p>
-          The same maths voice-coding tools use, applied to your keyboard. Tune the assumptions
-          until they match your actual week.
+          The same maths voice-coding tools use, applied to your keyboard. Tune it until it
+          matches your week.
         </p>
       </div>
 
@@ -179,7 +179,7 @@ export function ImpactView() {
               onChange={(event) => setWpm(Number(event.target.value))}
             />
             <small>
-              {hasHistory ? 'Measured across your last ten tests.' : 'A test pre-fills this.'}
+              {hasHistory ? 'Your last ten tests, averaged.' : 'A test pre-fills this.'}
             </small>
           </label>
 
@@ -197,7 +197,7 @@ export function ImpactView() {
               style={fill(accuracy, 75, 100)}
               onChange={(event) => setAccuracy(Number(event.target.value))}
             />
-            <small>A wrong key costs two keystrokes in this model.</small>
+            <small>One wrong key costs two keystrokes here.</small>
           </label>
 
           <label className="control">
@@ -229,8 +229,7 @@ export function ImpactView() {
             </div>
             <p>
               About <b>{Math.round(out.savedDaysPerYear)} work days</b>, or{' '}
-              <b>{Math.round(out.savedMinutesPerDay)} minutes</b> every single day, for the same
-              output.
+              <b>{Math.round(out.savedMinutesPerDay)} minutes</b> every day, for the same output.
             </p>
             <div className="outcome-chips">
               <span className="chip">+{Math.round(out.gainPercent)}% typing throughput</span>
@@ -287,10 +286,9 @@ export function ImpactView() {
 
       <p className="model-note">
         <b>How this is calculated.</b> You produce {Math.round(wpm * 5 * (accuracy / 100))}{' '}
-        characters a minute at your current speed, and each mistyped key costs two keystrokes.
-        Improving speed shrinks the time spent producing the same characters; accuracy is held
-        flat on purpose. A year is {ASSUMPTIONS.daysPerYear} working days, and a work day is
-        8 hours. It is a model, not a promise.
+        characters a minute now, and each typo costs two keystrokes. More speed shrinks the time
+        to produce the same text; accuracy stays fixed on purpose. A year is{' '}
+        {ASSUMPTIONS.daysPerYear} working days of 8 hours. It is a model, not a promise.
       </p>
     </section>
   )

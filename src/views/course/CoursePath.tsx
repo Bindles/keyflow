@@ -58,9 +58,9 @@ export function CoursePath({
       subtitle: drill.title,
       tip: weakest.length
         ? track === 'code'
-          ? 'These are the keys costing you the most time in code. Accuracy first; the speed follows.'
-          : 'These are the keys costing you the most time in real writing. Accuracy first; the speed follows.'
-        : 'A balanced set from this track. Keep the rhythm clean and let the speed follow.',
+          ? 'These keys cost you the most time in code. Slow down; the speed follows.'
+          : 'These keys cost the most time in real writing. Slow down; speed follows.'
+        : 'A balanced track set. Keep it light and let rhythm carry the speed.',
       focus: drill.focus ?? [],
       text: drill.code,
       targetWpm: track === 'foundations' ? 25 : 35,
@@ -75,7 +75,7 @@ export function CoursePath({
       track,
       title: 'Flow test',
       subtitle: 'A longer set at a harder target',
-      tip: 'Hold one rhythm for the whole set. If accuracy drops, slow down until it recovers.',
+      tip: 'Hold one rhythm start to finish. If accuracy dips, ease off until it returns.',
       focus: drill.focus ?? [],
       text: drill.code,
       targetWpm: track === 'foundations' ? 40 : 60,
@@ -147,11 +147,11 @@ export function CoursePath({
             <b>{weakest.length ? 'Smart review' : 'Track practice'}</b>
             <small>
               {weakest.length
-                ? `Generated from your runs: ${weakest
+                ? `Built from your runs: ${weakest
                     .slice(0, 5)
                     .map((entry) => focusLabel(entry.key))
                     .join(' ')}`
-                : `A balanced ${activeTrack.title.toLowerCase()} set from your practice`}
+                : `A mixed ${activeTrack.title.toLowerCase()} set from your practice`}
             </small>
           </span>
           <span className="review-cta">
@@ -257,13 +257,13 @@ export function CoursePath({
       <div className="path-end">
         {currentIndex === -1 ? (
           <p>
-            <IconTarget size={15} /> Track complete. Keep it sharp with smart review, or move to
+            <IconTarget size={15} /> Track cleared. Keep the edge with smart review, or explore
             another track.
           </p>
         ) : (
           <p>
-            Lessons unlock one at a time. Finish the current one to open the next; review is always
-            available once you have keystroke data.
+            One lesson unlocks the next. Clear the current one to open the door; review is ready
+            once you have keystroke data.
           </p>
         )}
       </div>

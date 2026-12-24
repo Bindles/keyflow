@@ -76,6 +76,34 @@ for (const id of Object.keys(LESSON_TEXT)) {
   if (!LESSONS.some((lesson) => lesson.id === id)) issues.push(`lesson text has no lesson: ${id}`)
 }
 
+// K-56: course copy must not repeat whole lines or, in prose lessons, whole
+// sentences. Code lessons keep their own repeated punctuation and keywords, so
+// the sentence pass skips them; the line pass covers every track.
+const seenLines = new Map<string, string>()
+const seenSentences = new Map<string, string>()
+for (const lesson of LESSONS) {
+  const text = LESSON_TEXT[lesson.id] ?? ''
+  for (const rawLine of text.split('\n')) {
+    const line = rawLine.replace(/\s+/g, ' ').trim().toLowerCase()
+    if (line.length < 12) continue
+    const owner = seenLines.get(line)
+    if (owner) issues.push(`repeated line in ${lesson.id} and ${owner}: "${line}"`)
+    else seenLines.set(line, lesson.id)
+  }
+  if (lesson.track === 'code') continue
+  const prose = text.replace(/\s+/g, ' ').trim()
+  for (const rawSentence of prose.split(/(?<=[.!?])\s+/)) {
+    const sentence = rawSentence.trim().toLowerCase()
+    if (sentence.length < 18) continue
+    const owner = seenSentences.get(sentence)
+    if (owner) {
+      issues.push(`repeated sentence in ${lesson.id} and ${owner}: "${sentence}"`)
+    } else {
+      seenSentences.set(sentence, lesson.id)
+    }
+  }
+}
+
 for (const track of TRACKS) {
   if (trackLessons(track.id).length === 0) issues.push(`${track.id}: empty track`)
 }

@@ -263,8 +263,8 @@ function drillFor(weak: string[], target: number, track: Track): Snippet {
   for (let i = 0; i < source.length && length < target; i++) {
     const token = source[(start + i) % source.length]
     if (picked.includes(token)) continue
+    length += token.length + (picked.length ? 1 : 0)
     picked.push(token)
-    length += token.length + 1
   }
 
   return {

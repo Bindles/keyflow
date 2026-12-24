@@ -112,7 +112,7 @@ export function TypeView({
           <p>
             {rematch
               ? 'Hit each target to clear it. Finish the drill for a clean payback.'
-              : 'A timed test on real code, a record of every run, and the honest math on faster typing. No account. Nothing leaves this browser.'}
+              : 'A timed test on real code, a record of every run, and honest math on faster typing. No account; nothing leaves this browser.'}
           </p>
         )}
       </div>

@@ -49,8 +49,8 @@ export function FunView({ onNavigate }: { onNavigate: (view: View) => void }) {
             Play. <span>Type better.</span>
           </h1>
           <p>
-            Three small arcade games that train the same home-row habits as the course. No accounts,
-            no downloads, no dead time between runs.
+            Three tiny arcade games that train the same home-row habits as the course. No
+            accounts, no downloads, no wasted gaps.
           </p>
         </div>
         <div className="fun-hero-mark" aria-hidden="true">
@@ -74,7 +74,7 @@ export function FunView({ onNavigate }: { onNavigate: (view: View) => void }) {
           <div>
             <h2>Rhythm Run</h2>
             <p>
-              Falling arrows, synthesised songs, and four lanes tied to <b>D F J K</b>. Hit the right
+              Falling arrows, synth songs, four lanes tied to <b>D F J K</b>. Hit the right
               arrow with the right finger.
             </p>
           </div>
@@ -98,8 +98,7 @@ export function FunView({ onNavigate }: { onNavigate: (view: View) => void }) {
           <div>
             <h2>Word Rush</h2>
             <p>
-              One word at a time, one finger at a time. Build a streak, lock words with space, and keep
-              the clock honest.
+              One word, one finger, one streak. Lock a word with space and keep the clock honest.
             </p>
           </div>
           <div className="fun-card-bottom">
@@ -122,8 +121,8 @@ export function FunView({ onNavigate }: { onNavigate: (view: View) => void }) {
           <div>
             <h2>Finger Flow</h2>
             <p>
-              A quiet, guided drill for the finger that is supposed to press the key. Slow it down until
-              the movement is automatic.
+              A quiet guided drill for the finger that owns the key. Slow down until the move
+              feels automatic.
             </p>
           </div>
           <div className="fun-card-bottom">
@@ -138,9 +137,8 @@ export function FunView({ onNavigate }: { onNavigate: (view: View) => void }) {
           <span className="kicker">Learning by stealth</span>
           <h2>Every game is a typing lesson wearing a costume.</h2>
           <p>
-            The rhythm lanes are deliberately limited to the four home-row fingers. That is the
-            constraint that turns a rhythm game into practice: the chart cannot ask your pinky to do
-            your index finger's job.
+            The lanes stay on four home-row fingers, so the chart cannot ask your pinky to do
+            your index finger's job. That one rule turns a rhythm game into real practice.
           </p>
         </div>
         <div className="fun-lesson-points">
@@ -152,9 +150,9 @@ export function FunView({ onNavigate }: { onNavigate: (view: View) => void }) {
 
       <div className="fun-foot">
         <p>
-          <b>Physical keyboard only.</b> Scores live in this browser, alongside your course progress.
-          The rhythm tracks are original live-synthesised arrangements; no commercial recording or lyrics
-          ship with Keyflow.
+          <b>Physical keyboard only.</b> Scores live in this browser with your course progress.
+          The rhythm tracks are original live-synth arrangements; no commercial recordings or
+          lyrics ship.
         </p>
         <button type="button" className="text-btn" onClick={() => onNavigate('course')}>
           Back to the course <IconArrowRight size={14} />
