@@ -144,7 +144,8 @@ the security headers in `public/_headers` are applied by a host, not by the
 preview server.
 
 A build alone does not prove the app works. `bun run verify` is the definition of
-done, and `bun run acceptance` is the release path.
+done, and `bun run acceptance` is the release path. The Pages workflow runs the
+Chromium acceptance after the gate and before it publishes.
 
 ## Requirements
 
@@ -172,7 +173,7 @@ done, and `bun run acceptance` is the release path.
 | `bun run check` | Data, logic, storage, rhythm and locale assertions | no |
 | `bun run guard` | Dependencies, banned source patterns, headers, gzip budgets | no |
 | `bun run verify` | `check` → `build` → `guard`; the gate | no |
-| `bun run acceptance` | Nine-step release path in a real browser | no |
+| `bun run acceptance` | Nine-step release path in Chromium; runs before Pages publishes | no |
 | `bun run perf` | Local perceived-speed baseline in headless Chromium | no |
 | `bun run screenshots` | Six documentation PNGs in `docs/images/`, from a seeded demo store | no |
 | `bun run sites` | Assembles the Sites release tree in `_sites/`, site plus built app | no |
@@ -308,7 +309,8 @@ table; `src/lib/results.ts` formats one run into the six shared metrics.
   time-saved assumptions. Import validates the envelope, the record shapes, the
   assumptions, the file size and the schema version, shows a summary, and
   replaces data only after an explicit confirmation. Reset-all is a two-step
-  confirmation that removes every local key and returns to onboarding.
+  confirmation that removes the store and time-saved keys and returns to
+  onboarding; the interface-language key stays.
 - History is capped at 250 results and 180 activity days. Summaries are stored,
   never full lesson text, and nothing personal is stored at all.
 
@@ -467,7 +469,7 @@ Where to change what:
 | `docs/images/` | The six screenshots, used by the README and the site |
 | `docs/blog/building-keyflow.md` | Markdown draft of the build log; the HTML post is the published version |
 | `docs/marketing.md` | Launch kit: positioning, fact sheet, copy, FAQ and checklist |
-| `.github/workflows/pages.yml` | Builds, verifies and publishes the site and the app |
+| `.github/workflows/pages.yml` | Builds, verifies, runs the Chromium acceptance and publishes the site and the app |
 
 ## Project history
 
@@ -581,8 +583,10 @@ and mouse events. Nine steps:
    a lesson round trip, a seeded one-star lesson whose card stays open and
    reopens it, the two-star pass note, and the strict and bench drills.
 
-Chromium runs over CDP with no extra package. Firefox and WebKit need a Playwright
-install outside the project:
+Chromium runs over CDP with no extra package and gates every Pages publish: the
+workflow runs `bun run verify`, then `bun run acceptance -- --skip-build`
+against that build. Firefox and WebKit need a Playwright install outside the
+project and stay manual:
 
 ```bash
 mkdir -p /tmp/kf-pw && cd /tmp/kf-pw
@@ -717,10 +721,10 @@ and similar). A plain static server ignores it, and so does `vite preview`.
 The app is static files. There is no server code, no database and no rewrite
 rule, because it is a single page with hash-free client state.
 
-**GitHub Pages.** `.github/workflows/pages.yml` builds the app, runs the full gate,
-then publishes two things: the project site from `site/` at the root, and the
-production build at `/app/`. The workflow runs on every push to `main` and can be
-started by hand.
+**GitHub Pages.** `.github/workflows/pages.yml` builds the app, runs the full gate
+and the nine-step Chromium acceptance, then publishes two things: the project
+site from `site/` at the root, and the production build at `/app/`. The workflow
+runs on every push to `main` and can be started by hand.
 
 The build sets Vite `base` to `'./'`, so the same `dist/` works at a domain root
 and under a subpath such as `/keyflow/app/`; there is no client router, so no
@@ -778,9 +782,11 @@ published tree. Launch copy, FAQ and the "what not to claim" list are in
   Keyflow ships no analytics of its own. A local copy served by you has none.
 - **No offline install.** There is no service worker. A loaded page keeps
   working, but a reload needs the server.
-- **No committed browser regression.** The acceptance script is manual. It is not
-  part of `verify`, and it is not wired into CI. The Pages workflow does run
-  `verify`, so the gate blocks a broken publish.
+- **Browser regression in CI is Chromium only.** The Pages workflow runs
+  `bun run verify` and then the nine-step `bun run acceptance -- --skip-build`
+  in Chromium before it publishes, so a broken flow blocks the publish. Firefox
+  and WebKit runs and real-device checks are still manual, and `verify` itself
+  stays browser-free.
 - **Safari is unverified.** WebKit engine runs are evidence about the engine, not
   about Safari's storage and privacy behaviour.
 - **The header policy is not live.** GitHub Pages cannot set response headers,
@@ -932,8 +938,8 @@ back is a courtesy, not a condition.
   display, never overwritten, and the app shows one update card.
 - **Backup** — one JSON file with the store and the time-saved assumptions; import
   checks it before anything is replaced.
-- **Reset-all** — the two-step erase of every local key, which returns the app to
-  setup.
+- **Reset-all** — the two-step erase of the saved store and time-saved keys,
+  which returns the app to setup; the interface language stays.
 - **Guard** — the script that measures bytes, checks dependencies, scans source
   patterns and asserts the security headers.
 - **Acceptance run** — the nine-step path in a real browser that types a full

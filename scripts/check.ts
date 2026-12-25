@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { LESSONS, TRACKS, trackLessons } from '../src/data/course'
 import { LESSON_TEXT } from '../src/data/lessonText'
@@ -1229,6 +1230,26 @@ if (getLocale() !== 'en' && getLocale() !== 'es' && getLocale() !== 'de') {
 const siteRoot = join(import.meta.dir, '..', 'site')
 const siteLinks = checkSiteLinks(siteRoot, join(import.meta.dir, '..', 'docs', 'images'))
 issues.push(...siteLinks.issues)
+
+// K-57: Pages must keep the Chromium acceptance in front of publishing, so a
+// browser regression that verify cannot see never ships.
+const pagesWorkflow = readFileSync(
+  join(import.meta.dir, '..', '.github', 'workflows', 'pages.yml'),
+  'utf8',
+)
+const verifyAt = pagesWorkflow.indexOf('bun run verify')
+const acceptanceAt = pagesWorkflow.indexOf('bun run acceptance -- --skip-build')
+const publishAt = pagesWorkflow.indexOf('Assemble site')
+if (
+  verifyAt < 0 ||
+  acceptanceAt < 0 ||
+  publishAt < 0 ||
+  !(verifyAt < acceptanceAt && acceptanceAt < publishAt)
+) {
+  issues.push(
+    'the Pages workflow must run bun run verify, then the Chromium acceptance, before publishing',
+  )
+}
 
 if (issues.length > 0) {
   console.error(issues.join('\n'))
